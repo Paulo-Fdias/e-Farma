@@ -1,14 +1,28 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login</title>
-    </head>
-<body>
+{% extends 'farmacia/base.html' %}
+
+{% block title %}Login - SysFarma{% endblock %}
+
+{% block content %}
+<div class="card">
     <form method="post">
-        <h2>Login no Sistema Interno da <Farmacia></Farmacia></h2>
+        <h2>Login no Sistema</h2>
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Entrar</button>
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Usuário:</label>
+            {{ form.username }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">Senha:</label>
+            {{ form.password }}
+        </div>
+
+        {% if form.errors %}
+            <p style="color: red;">Seu usuário ou senha estão incorretos. Tente novamente.</p>
+        {% endif %}
+
+        <button type="submit" class="btn">Entrar</button>
     </form>
-</body>
-</html>
+</div>
+{% endblock %}

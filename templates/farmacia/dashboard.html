@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Bem-vindo!</title>
-</head>
-<body>
-    <h1>Olá, {{ user.username }}!</h1>
-    <p>Logado com sucesso.</p>
-    <a href="{% url 'logout' %}">Sair</a>
-</body>
-</html>
+{% extends 'farmacia/base.html' %}
+{% block title %} Bem-vindo (Logado) {% endblock %}
+{% block content %}
+    <div>
+        <h1>Olá, {{ user.username }}!</h1>
+        <p>Logado com sucesso.</p>
+        <a href="{% url 'logout' %}">Sair</a>
+    </div>
+{% endblock %}
