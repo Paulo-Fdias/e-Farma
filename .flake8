@@ -1,0 +1,14 @@
+# .flake8
+
+[flake8]
+# Ignora erros de "linha muito longa" (E501)
+# Ignora erros de "nova linha não encontrada no final do arquivo" (W292)
+ignore = E501, W292
+# Exclui pastas que não precisamos verificar
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    migrations/
+# Define um tamanho máximo de linha um pouco maior, comum em projetos web
+max-line-length = 119

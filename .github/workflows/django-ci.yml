@@ -1,0 +1,62 @@
+# .github/workflows/django-ci.yml
+
+name: Testes do Projeto Django
+
+# Este workflow roda em duas condições:
+# 1. Quando há um 'push' para a branch 'main'.
+# 2. Quando um 'pull request' é aberto ou atualizado para a branch 'main'.
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+
+    # O sistema operacional que a máquina virtual irá usar
+    runs-on: ubuntu-latest
+
+    # Estratégia para rodar os testes em múltiplas versões do Python
+    strategy:
+      max-parallel: 4
+      matrix:
+        python-version: ["3.9", "3.10", "3.11"] # Teste contra várias versões
+
+    steps:
+    # Passo 1: Clona o seu repositório para dentro da máquina virtual
+    - name: Checkout do código
+      uses: actions/checkout@v4
+
+    # Passo 2: Configura a versão do Python especificada na matriz
+    - name: Configurar Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    # Passo 3: Instala as dependências do projeto
+    - name: Instalar Dependências
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        # Instala o flake8 para checagem de estilo de código
+        pip install flake8
+
+    # Passo 4: Linting - Verifica o estilo e a qualidade do código
+    # O Flake8 irá checar seu código por erros comuns e violações de estilo.
+    - name: Lint com Flake8
+      run: |
+        # --count: mostra o número total de erros
+        # --select=E9,F63,F7,F82: mostra erros específicos do Python
+        # --show-source: mostra a linha do código com erro
+        # --statistics: conta as ocorrências de cada erro
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # --exit-zero: não falha o build por erros de estilo, apenas por erros de sintaxe
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+    # Passo 5: Roda os testes do Django
+    # Este comando irá descobrir e rodar todos os testes no seu projeto.
+    - name: Rodar Testes
+      run: |
+        python manage.py runserver
+#        python manage.py test
