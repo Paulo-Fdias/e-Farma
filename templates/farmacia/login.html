@@ -20,7 +20,10 @@
             <label for="{{ form.password.id_for_label }}">Senha</label>
             {{ form.password }}
         </div>
+        <a href="{% url 'recover' %}">Esqueci senha</a>
         <button type="submit" class="btn">Entrar</button>
     </form>
+    <a href="{% url 'registration' %}" class="btn">Ir para pagina de criação de conta</a>
+
 </div>
 {% endblock %}
