@@ -1,34 +1,38 @@
-<!-- pagina HTML generica para ser reconstruida -->
-
 {% extends 'farmacia/base.html' %}
 
 {% block title %}
-    {% if message %} <!-- Variavel que a pagina possui apenas quando ela direcionar pra ela mesma com o formulario preenchido e cadastro realizado com sucesso -->
-    	Cadastrado concluido
+    {% if message %}
+        Cadastro Concluído
     {% else %}
         Registrar Novo Usuário - SysFarma
     {% endif %}
 {% endblock %}
 
 {% block content %}
-
-    {% if message %} <!-- script para autoredirect pro login ~sei la como funciona~. So roda se tiver messages tbm para a pagina-->
-        <div class="card" style="max-width: 500px;">
+<main>
+    {% if message %}
+        <!-- Mensagem de sucesso após cadastro -->
+        <div class="card" style="max-width: 500px; text-align: center;">
             <h2 style="color: #28a745;">Cadastro Realizado com Sucesso!</h2>
-                <p>
-                    Usuário <strong>{{ message.username }}</strong>, com senha <strong>{{ message.password }}</strong> cadastrado com sucesso!
-                </p>
-                <p>   Redirecionando para pagina de login..</p>
+            <p>
+                Usuário <strong>{{ message.username }}</strong> cadastrado com sucesso!
+            </p>
+            <p>Redirecionando para a página de login...</p>
+            <p>
+                <a href="{% url 'login' %}" class="btn">Ir para o Login Agora</a>
+            </p>
 
-                <script>
-                    setTimeout(function() {
-                        window.location.href = "{% url 'login' %}";
-                    }, 7000); <!-- script para pedir o tempo pra pagina. interessante adicionar um botão para reciredct de uma vez como uma opção -->
-                </script>
+            <script>
+                setTimeout(function() {
+                    window.location.href = "{% url 'login' %}";
+                }, 7000); // Redireciona automaticamente após 7 segundos
+            </script>
         </div>
 
     {% else %}
-        <div class="card" style="max-width: 500px;"> <form method="post">
+        <!-- Formulário de registro de usuário -->
+        <div class="card" style="max-width: 500px;">
+            <form method="post">
                 <h2>Criar Nova Conta</h2>
                 <p>Preencha os campos abaixo para se registrar.</p>
 
@@ -41,12 +45,10 @@
                 {% endif %}
 
                 {% for field in form %}
-                    <!-- para adicionar e manipular outros dados como nome e email, deverá ser realizado a customização
-                    do ModelForm para criação de usuários do proprio django -- CLass CustomUserCreationForm(UserCreationForm).
-                    Então ignore não aparecer nome ou email -->
                     <div class="form-group">
                         <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
-                        {{ field }} {% if field.help_text %}
+                        {{ field }} 
+                        {% if field.help_text %}
                             <small style="display: block; color: #888; margin-top: 4px;">{{ field.help_text }}</small>
                         {% endif %}
 
@@ -60,8 +62,8 @@
             </form>
 
             <hr style="margin: 1.5rem 0;">
-            <p>Já tem uma conta? <a href="{% url 'login' %}">Faça o login</a></p>
-
+            <p>Já possui uma conta? <a href="{% url 'login' %}">Faça o login</a></p>
         </div>
     {% endif %}
+</main>
 {% endblock %}

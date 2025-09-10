@@ -3,10 +3,13 @@
 {% block title %}Bem-vindo - SysFarma{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>Bem-vindo ao Sysfarma</h2>
-    <p>Faça o logon para prosseguir para o sistema.</p>
-    <a href="{% url 'login' %}" class="btn">Fazer Login</a>
-    <a href="{% url 'registration' %}" class="btn">Ir para pagina de criação de conta</a>
-</div>
+<main>
+    <div class="card">
+        <h2>Bem-vindo ao SysFarma</h2>
+        <p>Faça o login para prosseguir para o sistema.</p>
+
+        <a href="{% url 'login' %}" class="btn" style="margin-bottom: 10px;">Fazer Login</a>
+        <a href="{% url 'registration' %}" class="btn">Criar Conta</a>
+    </div>
+</main>
 {% endblock %}

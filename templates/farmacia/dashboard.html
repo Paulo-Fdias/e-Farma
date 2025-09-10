@@ -1,9 +1,16 @@
 {% extends 'farmacia/base.html' %}
-{% block title %} Bem-vindo (Logado) {% endblock %}
+{% block title %}Bem-vindo - SysFarma{% endblock %}
+
 {% block content %}
-    <div>
-        <h1>Olá, {{ user.username }}!</h1>
-        <p>Logado com sucesso.</p>
-        <a href="{% url 'logout' %}">Sair</a>
+<main>
+    <div class="card">
+        <h1 style="margin-bottom: 20px; color: var(--cor-primaria);">Olá, {{ user.username }}!</h1>
+        <p style="margin-bottom: 30px; font-size: 1.1rem; color: #555;">
+            Você está logado com sucesso no SysFarma.
+        </p>
+        <a href="{% url 'logout' %}" class="btn" style="background-color: #e74c3c; border-radius: 6px;">
+            Sair
+        </a>
     </div>
+</main>
 {% endblock %}
