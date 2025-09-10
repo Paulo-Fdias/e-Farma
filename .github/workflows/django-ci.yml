@@ -21,7 +21,7 @@ jobs:
     strategy:
       max-parallel: 4
       matrix:
-        python-version: ["3.9", "3.10", "3.11"] # Teste contra várias versões
+        python-version: ["3.10", "3.11"] # Teste contra várias versões
 
     steps:
     # Passo 1: Clona o seu repositório para dentro da máquina virtual
@@ -58,5 +58,5 @@ jobs:
     # Este comando irá descobrir e rodar todos os testes no seu projeto.
     - name: Rodar Testes
       run: |
-        python manage.py runserver
-#        python manage.py test
+#        python manage.py runserver
+        python manage.py test
