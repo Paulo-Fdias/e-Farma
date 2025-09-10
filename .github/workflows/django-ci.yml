@@ -58,5 +58,5 @@ jobs:
     # Este comando irá descobrir e rodar todos os testes no seu projeto.
     - name: Rodar Testes
       run: |
-#        python manage.py runserver
         python manage.py test
+#        python manage.py runserver
