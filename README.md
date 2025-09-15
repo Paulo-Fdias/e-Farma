@@ -27,3 +27,8 @@ python manage.py runserver
 
 ### URL de uso no VsCode: 
 **http://127.0.0.1:8000** 
+
+Para carregar o banco de dados em seu projeto:  python manage.py makemigrations Farmacia.
+Caso queira atualizar algo no banco:
+-Delete a pasta migrations dentro do seu app farmacia.
+-Delete o arquivo db.sqlite3 na raiz do projeto para começar com um banco de dados limpo.
