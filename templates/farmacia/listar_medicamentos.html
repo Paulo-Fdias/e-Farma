@@ -17,6 +17,7 @@
         <thead>
             <tr style="border-bottom: 2px solid #dee2e6;">
                 <th style="padding: 0.75rem;">Nome do Medicamento</th>
+                <th style="padding: 0.75rem;">Dosagem</th>
                 <th style="padding: 0.75rem;">Estoque</th>
                 <th style="padding: 0.75rem;">Preço</th>
                 <th style="padding: 0.75rem;">Tipo de Venda</th>
@@ -28,6 +29,7 @@
             {% for medicamento in medicamentos %}
                 <tr style="border-bottom: 1px solid #f2f2f2;">
                     <td style="padding: 0.75rem;">{{ medicamento.nome }}</td>
+                    <td style="padding: 0.75rem;">{{ medicamento.dosagem }}</td>
                     <td style="padding: 0.75rem;">{{ medicamento.quantidade }}</td>
                     <td style="padding: 0.75rem;">R$ {{ medicamento.preco|floatformat:2 }}</td>
                     <td style="padding: 0.75rem;">{{ medicamento.tipo_venda }}</td>

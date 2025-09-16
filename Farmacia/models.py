@@ -32,7 +32,16 @@ class Medicamento(models.Model):
         max_length=200,
         verbose_name="Nome do Medicamento"
     )
-    
+
+    # NOVO CAMPO ADICIONADO PARA DOSAGE
+    dosagem = models.CharField(
+        max_length=50,
+        verbose_name="Dosagem",
+        help_text="Ex: 500mg, 10mg/mL, 25mcg",
+        blank=True,
+        null=True
+    )
+
     # PositiveIntegerField para quantidade em estoque, não permite valores negativos.
     quantidade = models.PositiveIntegerField(
         default=0,
