@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views # Importa as views do nosso app Farmacia
+from .views import listPillsView
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -11,5 +12,5 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('recover/', views.recoverPwssd, name='recover'),
     path('registration/', views.createUser, name='registration'),
-    path('listar_medicamentos/', views.listPills, name='listar_medicamentos'),
+    path('listar_medicamentos/', listPillsView.as_view(), name='listar_medicamentos'),
 ]

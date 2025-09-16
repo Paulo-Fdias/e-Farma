@@ -3,6 +3,7 @@ import time
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.generic import ListView
 #from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
 from .models import Medicamento
@@ -37,7 +38,15 @@ def createUser(request):
 def dashboard(request):
     return render(request, 'Farmacia/dashboard.html')
 
+# FBV.old
+# def listPills(request):
+#     contexto = {'medicamentos': Medicamento.objects.all()}
+#     return render(request, 'farmacia/listar_medicamentos.html', contexto)
 
-def listPills(request):
-    contexto = {'medicamentos': Medicamento.objects.all()}
-    return render(request, 'farmacia/listar_medicamentos.html', contexto)
+
+# @login_required
+class listPillsView(ListView):
+    model = Medicamento
+    template_name = 'farmacia/listar_medicamentos.html'
+    context_object_name = 'medicamentos'
+    ordering = ['nome']
