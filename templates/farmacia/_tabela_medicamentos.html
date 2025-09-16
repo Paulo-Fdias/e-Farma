@@ -1,0 +1,33 @@
+<table style="width: 100%; border-collapse: collapse; text-align: left;">
+    <thead>
+        <tr style="border-bottom: 2px solid #dee2e6;">
+            <th style="padding: 0.75rem;">Nome do Medicamento</th>
+            <th style="padding: 0.75rem;">Estoque</th>
+            <th style="padding: 0.75rem;">Preço</th>
+            <th style="padding: 0.75rem;">Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for medicamento in medicamentos %}
+            <tr style="border-bottom: 1px solid #f2f2f2;">
+                <td style="padding: 0.75rem;">{{ medicamento.nome }}</td>
+                <td style="padding: 0.75rem;">{{ medicamento.quantidade }}</td>
+                <td style="padding: 0.75rem;">R$ {{ medicamento.preco|floatformat:2 }}</td>
+                <td style="padding: 0.75rem;">
+                    <a
+{#                            href="{% url 'editar_medicamento' pk=medicamento.pk %}" #}
+                       class="btn" style="padding: 5px 10px; font-size: 0.9rem;">Editar</a>
+                    <a
+{#                            href="{% url 'deletar_medicamento' pk=medicamento.pk %}" #}
+                            class="btn" style="padding: 5px 10px; font-size: 0.9rem; background-color: #dc3545;">Deletar</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="4" style="padding: 1.5rem; text-align: center; color: #6c757d;">
+                    Nenhum medicamento cadastrado.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

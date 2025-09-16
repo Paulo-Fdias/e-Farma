@@ -8,8 +8,17 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
         <h2>Medicamentos Cadastrados</h2>
         <a
-{#                href="{% url 'adicionar_medicamento' %}"#}
+                href="{% url 'adicionar_medicamento' %}"
            class="btn">Adicionar Novo Medicamento</a>
+    </div>
+
+    <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #eee;">
+        <form method="get" action="{% url 'listar_medicamentos' %}">
+            <div style="display: flex;">
+                <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Que produto você deseja encontrar?" class="form-control" style="flex-grow: 1; border-radius: 4px 0 0 4px;">
+                <button type="submit" class="btn" style="border-radius: 0 4px 4px 0;">Pesquisar</button>
+            </div>
+        </form>
     </div>
 
     <table style="width: 100%; border-collapse: collapse; text-align: left;">
@@ -35,10 +44,10 @@
                     <td style="padding: 0.75rem;">{{ medicamento.tipo_venda }}</td>
                     <td style="padding: 0.75rem;">
                         <a
-{#                                href="{% url 'editar_medicamento' pk=medicamento.pk %}" #}
+                                href="{% url 'editar_medicamento' pk=medicamento.pk %}"
                                 class="btn" style="padding: 5px 10px; font-size: 0.9rem;">Editar</a>
                         <a
-{#                                href="{% url 'deletar_medicamento' pk=medicamento.pk %}"#}
+                                href="{% url 'deletar_medicamento' pk=medicamento.pk %}"
                                 class="btn" style="padding: 5px 10px; font-size: 0.9rem; background-color: #dc3545;">Deletar</a>
                     </td>
                 </tr>

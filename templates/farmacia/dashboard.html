@@ -8,6 +8,13 @@
         <p style="margin-bottom: 30px; font-size: 1.1rem; color: #555;">
             Você está logado com sucesso no SysFarma.
         </p>
+    <div class="card" style="max-width: 950px; width: 100%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3>Últimos Medicamentos Adicionados</h3>
+            <a href="{% url 'listar_medicamentos' %}" class="btn" style="background-color: #6c757d;">Ver todos</a>
+        </div>{% include 'farmacia/_tabela_medicamentos.html' %}{# Widget recuperado e utilizado do context        #}
+
+    </div>
         <a href="{% url 'logout' %}" class="btn" style="background-color: #e74c3c; border-radius: 6px;">
             Sair
         </a>
