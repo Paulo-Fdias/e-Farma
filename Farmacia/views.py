@@ -18,13 +18,13 @@ def createUser(request):
         if form.is_valid():
             form.save()
             username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password2') #A senha ta pura aqui. Apenas para uso de teste. RETIRAR QUANDO N NECESSARIO
+            # password = form.cleaned_data.get('password2') #A senha ta pura aqui. Apenas para uso de teste. RETIRAR QUANDO N NECESSARIO
             # message = messages.success(request, f'Usuário {username}, com senha {password} cadastrado com sucesso!   Redirecionando para pagina de login.\n{username}\n{password}')
             # print(message)
             message = {
                 'message': True,
                 'username': username,
-                'password': password
+                # 'password': password,
             }
             print(message)
             return render(request, 'Farmacia/CreateUserForm.html',{'message':message})
