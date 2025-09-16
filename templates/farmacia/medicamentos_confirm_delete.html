@@ -1,0 +1,23 @@
+{% extends 'farmacia/base.html' %}
+
+{% block title %}{{ acao }} Medicamento - SysFarma{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 950px; width: 100%; margin: auto; padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+        <h2>{{ acao }} Medicamento</h2>
+        <a href="{% url 'listar_medicamentos' %}" class="btn btn-secondary">Voltar à Lista</a>
+    </div>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="max-width: 600px; margin: auto; text-align: center;">
+            <p style="margin-bottom: 2rem; font-size: 1.1rem;">Tem certeza que deseja <strong>{{ acao|lower }}</strong> este medicamento?</p>
+            {{ form.as_p }}
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center;">
+                <button type="submit" class="btn btn-danger">{{ acao }}</button>
+                <a href="{% url 'listar_medicamentos' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

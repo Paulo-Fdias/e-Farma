@@ -22,15 +22,14 @@
     </div>
 
     <table style="width: 100%; border-collapse: collapse; text-align: left;">
-
         <thead>
-            <tr style="border-bottom: 2px solid #dee2e6;">
-                <th style="padding: 0.75rem;">Nome do Medicamento</th>
-                <th style="padding: 0.75rem;">Dosagem</th>
-                <th style="padding: 0.75rem;">Estoque</th>
-                <th style="padding: 0.75rem;">Preço</th>
-                <th style="padding: 0.75rem;">Tipo de Venda</th>
-                <th style="padding: 0.75rem; width: 180px;">Ações</th>
+            <tr>
+                <th>Nome do Medicamento</th>
+                <th>Dosagem</th>
+                <th>Estoque</th>
+                <th>Preço</th>
+                <th>Tipo de Venda</th>
+                <th style="width: 180px;">Ações</th>
             </tr>
         </thead>
 
@@ -53,7 +52,7 @@
                 </tr>
             {% empty %}
                 <tr>
-                    <td colspan="5" style="padding: 2rem; text-align: center; color: #6c757d;">
+                    <td colspan="6" style="padding: 2rem; text-align: center; color: #6c757d;">
                         Nenhum medicamento cadastrado ainda. Clique em "Adicionar Novo Medicamento" para começar.
                     </td>
                 </tr>

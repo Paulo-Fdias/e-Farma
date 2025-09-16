@@ -10,8 +10,12 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='farmacia/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(template_name='farmacia/login.html'), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+
+    #USER DATA
     path('recover/', views.recoverPwssd, name='recover'),
     path('registration/', views.createUser, name='registration'),
+
+    #CRUD MEDICAMENTOS
     path('listar_medicamentos/', listPillsView.as_view(), name='listar_medicamentos'),
     path('listar_medicamentos/novo/', views.createPill, name='adicionar_medicamento'),
     path('listar_medicamentos/<int:pk>/editar/', views.updatePill, name='editar_medicamento'),

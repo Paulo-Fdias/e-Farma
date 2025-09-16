@@ -98,8 +98,6 @@ def updatePill(request, pk):
         form = MedicamentoForm(instance=medicamento)
     return render(request, 'farmacia/medicamentos_form.html', {'form': form, 'acao': 'Alterar'})
 
-
-# Excluir Medicamento
 @login_required
 def deletePill(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
