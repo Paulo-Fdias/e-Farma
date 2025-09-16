@@ -11,4 +11,5 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('recover/', views.recoverPwssd, name='recover'),
     path('registration/', views.createUser, name='registration'),
+    path('listar_medicamentos/', views.listPills, name='listar_medicamentos'),
 ]

@@ -5,7 +5,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 #from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
-
+from .models import Medicamento
+from .forms import MedicamentoForm
 
 # View para a página inicial (após o logout)
 def home(request):
@@ -35,3 +36,8 @@ def createUser(request):
 @login_required
 def dashboard(request):
     return render(request, 'Farmacia/dashboard.html')
+
+
+def listPills(request):
+    contexto = {'medicamentos': Medicamento.objects.all()}
+    return render(request, 'farmacia/listar_medicamentos.html', contexto)
