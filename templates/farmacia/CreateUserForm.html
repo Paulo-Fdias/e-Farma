@@ -1,4 +1,4 @@
-{% extends 'farmacia/_layout.html' %}
+{% extends 'farmacia/base.html' %}
 
 {% block title %}
     {% if message %}
@@ -8,7 +8,7 @@
     {% endif %}
 {% endblock %}
 
-{% block app_content %}
+{% block content %}
 <main>
     {% if message %}
         <!-- Mensagem de sucesso após cadastro -->
