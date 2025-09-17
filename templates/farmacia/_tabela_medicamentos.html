@@ -1,30 +1,87 @@
-<table style="width: 100%; border-collapse: collapse; text-align: left;">
+<style>
+    .med-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .med-table th, .med-table td {
+        padding: 1rem;
+        text-align: left;
+    }
+    .med-table thead {
+        background: #f8f9fa;
+    }
+    .med-table th {
+        font-weight: 600;
+        color: #495057;
+        border-bottom: 2px solid #dee2e6;
+    }
+    .med-table tbody tr {
+        border-bottom: 1px solid #f2f2f2;
+        transition: background 0.2s;
+    }
+    .med-table tbody tr:hover {
+        background: #f1f3f5;
+    }
+    .btn {
+        display: inline-block;
+        padding: 6px 16px;
+        font-size: 0.95rem;
+        border-radius: 4px;
+        border: none;
+        background: #0d6efd;
+        color: #fff;
+        text-decoration: none;
+        margin-right: 6px;
+        transition: background 0.2s;
+    }
+    .btn:hover {
+        background: #0b5ed7;
+    }
+    .btn-danger {
+        background: #dc3545;
+    }
+    .btn-danger:hover {
+        background: #bb2d3b;
+    }
+    .empty-row {
+        text-align: center;
+        color: #6c757d;
+        padding: 2rem 0;
+        font-style: italic;
+    }
+</style>
+
+<table class="med-table">
     <thead>
-        <tr style="border-bottom: 2px solid #dee2e6;">
-            <th style="padding: 0.75rem;">Nome do Medicamento</th>
-            <th style="padding: 0.75rem;">Estoque</th>
-            <th style="padding: 0.75rem;">Preço</th>
-            <th style="padding: 0.75rem;">Ações</th>
+        <tr>
+            <th>Nome do Medicamento</th>
+            <th>Estoque</th>
+            <th>Preço</th>
+            <th>Ações</th>
         </tr>
     </thead>
     <tbody>
         {% for medicamento in medicamentos %}
-            <tr style="border-bottom: 1px solid #f2f2f2;">
-                <td style="padding: 0.75rem;">{{ medicamento.nome }}</td>
-                <td style="padding: 0.75rem;">{{ medicamento.quantidade }}</td>
-                <td style="padding: 0.75rem;">R$ {{ medicamento.preco|floatformat:2 }}</td>
-                <td style="padding: 0.75rem;">
+            <tr>
+                <td>{{ medicamento.nome }}</td>
+                <td>{{ medicamento.quantidade }}</td>
+                <td>R$ {{ medicamento.preco|floatformat:2 }}</td>
+                <td>
                     <a
-{#                            href="{% url 'editar_medicamento' pk=medicamento.pk %}" #}
-                       class="btn" style="padding: 5px 10px; font-size: 0.9rem;">Editar</a>
+{#                        href="{% url 'editar_medicamento' pk=medicamento.pk %}" #}
+                        class="btn">Editar</a>
                     <a
-{#                            href="{% url 'deletar_medicamento' pk=medicamento.pk %}" #}
-                            class="btn" style="padding: 5px 10px; font-size: 0.9rem; background-color: #dc3545;">Deletar</a>
+{#                        href="{% url 'deletar_medicamento' pk=medicamento.pk %}" #}
+                        class="btn btn-danger">Deletar</a>
                 </td>
             </tr>
         {% empty %}
             <tr>
-                <td colspan="4" style="padding: 1.5rem; text-align: center; color: #6c757d;">
+                <td colspan="4" class="empty-row">
                     Nenhum medicamento cadastrado.
                 </td>
             </tr>

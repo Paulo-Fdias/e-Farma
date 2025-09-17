@@ -1,26 +1,58 @@
 {% extends 'farmacia/_layout.html' %}
-{% block title %}Bem-vindo - SysFarma{% endblock %}
+
+{% block title %}Dashboard - SysFarma{% endblock %}
 
 {% block app_content %}
-<main>
-    <div class="card">
-        <h1 style="margin-bottom: 20px; color: var(--cor-primaria);">Olá, {{ user.username }}!</h1>
-        <p style="margin-bottom: 30px; font-size: 1.1rem; color: #555;">
-            Você está logado com sucesso no SysFarma.
-        </p>
-    <div class="card" style="max-width: 950px; width: 100%;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <h3>Últimos Medicamentos Adicionados</h3>
-            <a href="{% url 'listar_medicamentos' %}" class="btn" style="background-color: #6c757d;">Ver todos</a>
-        </div>{% include 'farmacia/_tabela_medicamentos.html' %}{# Widget recuperado e utilizado do context        #}
+<div class="card" style="max-width: 1000px; margin: auto;">
+    <!-- Boas-vindas -->
+    <div style="margin-bottom: 2rem; text-align: center;">
+        <h1 style="color: var(--cor-primaria); margin-bottom: 0.5rem;">Olá, {{ user.first_name|default:user.username }}!</h1>
+        <p style="color: #555; font-size: 1.1rem; margin-bottom: 0;">Bem-vindo ao SysFarma. Aqui estão os últimos medicamentos cadastrados.</p>
+    </div>
 
+    <!-- Últimos Medicamentos -->
+    <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0; color: var(--cor-primaria);">Últimos Medicamentos</h3>
+            <a href="{% url 'listar_medicamentos' %}" class="btn" style="background-color: #6c757d;">Ver Todos</a>
+        </div>
+
+        <!-- Tabela de medicamentos -->
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                        <th style="padding: 0.75rem;">Nome</th>
+                        <th style="padding: 0.75rem;">Dosagem</th>
+                        <th style="padding: 0.75rem;">Estoque</th>
+                        <th style="padding: 0.75rem;">Preço</th>
+                        <th style="padding: 0.75rem;">Tipo de Venda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicamento in medicamentos %}
+                        <tr style="border-bottom: 1px solid #f2f2f2;">
+                            <td style="padding: 0.75rem;">{{ medicamento.nome }}</td>
+                            <td style="padding: 0.75rem;">{{ medicamento.dosagem }}</td>
+                            <td style="padding: 0.75rem;">{{ medicamento.quantidade }}</td>
+                            <td style="padding: 0.75rem;">R$ {{ medicamento.preco|floatformat:2 }}</td>
+                            <td style="padding: 0.75rem;">{{ medicamento.tipo_venda }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="padding: 1.5rem; text-align: center; color: #6c757d;">
+                                Nenhum medicamento cadastrado.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-         <form action="{% url 'logout' %}" method="post" style="margin: 0;">
-            {% csrf_token %}
-                <button type="submit" class="nav-link logout-link">
-                    <i class="fas fa-sign-out-alt"></i> Sair
-                </button>
-         </form>
+
+    <!-- Total de Medicamentos -->
+    <div style="text-align: right; margin-top: 1rem; font-weight: 600; color: #333;">
+        Total de medicamentos cadastrados: {{ total_medicamentos }}
     </div>
-</main>
+</div>
 {% endblock %}
