@@ -1,6 +1,8 @@
 import time
 
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.mixins import LoginRequiredMixin
+
 from usersApp.forms import CustomUserCreationForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -14,7 +16,7 @@ from .forms import MedicamentoForm
 def home(request):
     return render(request, 'Farmacia/home.html')
 def recoverPwssd(request):
-    return render(request, template_name='farmacia/password_reset')
+    return render(request, template_name='farmacia/password_reset.html')
 def createUser(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -52,7 +54,7 @@ def dashboard(request):
 
 
 # @login_required
-class listPillsView(ListView):
+class listPillsView(LoginRequiredMixin, ListView):
     model = Medicamento
     template_name = 'farmacia/listar_medicamentos.html'
     context_object_name = 'medicamentos'
