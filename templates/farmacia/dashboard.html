@@ -1,7 +1,7 @@
-{% extends 'farmacia/base.html' %}
+{% extends 'farmacia/_layout.html' %}
 {% block title %}Bem-vindo - SysFarma{% endblock %}
 
-{% block content %}
+{% block app_content %}
 <main>
     <div class="card">
         <h1 style="margin-bottom: 20px; color: var(--cor-primaria);">Olá, {{ user.username }}!</h1>
@@ -15,9 +15,12 @@
         </div>{% include 'farmacia/_tabela_medicamentos.html' %}{# Widget recuperado e utilizado do context        #}
 
     </div>
-        <a href="{% url 'logout' %}" class="btn" style="background-color: #e74c3c; border-radius: 6px;">
-            Sair
-        </a>
+         <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+                <button type="submit" class="nav-link logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+         </form>
     </div>
 </main>
 {% endblock %}

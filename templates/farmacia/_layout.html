@@ -1,0 +1,40 @@
+{#Novo template base para paginas com usuário logado. esse tras as infos do usuário logado#}
+{% extends 'farmacia/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-user-circle fa-2x"></i>
+            <div class="user-info">
+                <span class="user-name">{{ user.first_name|default:user.username }}</span>
+                <span class="user-role">{{ user.get_cargo_display|default:'Usuário' }}</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="nav-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{% url 'listar_medicamentos' %}" class="nav-link">
+                <i class="fas fa-pills"></i> Medicamentos
+            </a>
+            </nav>
+
+        <div class="sidebar-footer">
+            <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+                <button type="submit" class="nav-link logout-link">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        {% block app_content %}
+        {% endblock %}
+    </main>
+</div>
+{% endblock %}
