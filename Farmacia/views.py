@@ -1,6 +1,7 @@
 import time
 
 from django.contrib.auth.forms import UserCreationForm
+from usersApp.forms import CustomUserCreationForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.generic import ListView
@@ -16,7 +17,7 @@ def recoverPwssd(request):
     return render(request, template_name='farmacia/password_reset')
 def createUser(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             form.save()
             username = form.cleaned_data.get('username')
@@ -31,7 +32,7 @@ def createUser(request):
             print(message)
             return render(request, 'Farmacia/CreateUserForm.html',{'message':message})
     else:
-        form = UserCreationForm()
+        form = CustomUserCreationForm()
     return render(request, 'farmacia/CreateUserForm.html',{'form': form})
 
 
