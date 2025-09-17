@@ -1,40 +1,177 @@
-{#Novo template base para paginas com usuário logado. esse tras as infos do usuário logado#}
+{# Template base para páginas com usuário logado #}
 {% extends 'farmacia/base.html' %}
 {% load static %}
 
 {% block content %}
 <div class="app-container">
+
+    <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-header">
             <i class="fas fa-user-circle fa-2x"></i>
             <div class="user-info">
                 <span class="user-name">{{ user.first_name|default:user.username }}</span>
-                <span class="user-role">{{ user.get_cargo_display|default:'Usuário' }}</span>
+                <span class="user-role">{{ user.get_cargo_display|default:"Usuário" }}</span>
             </div>
         </div>
 
-        <nav class="sidebar-nav">
-            <a href="{% url 'dashboard' %}" class="nav-link">
-                <i class="fas fa-tachometer-alt"></i> Dashboard
-            </a>
-            <a href="{% url 'listar_medicamentos' %}" class="nav-link">
-                <i class="fas fa-pills"></i> Medicamentos
-            </a>
-            </nav>
-
-        <div class="sidebar-footer">
-            <form action="{% url 'logout' %}" method="post" style="margin: 0;">
-            {% csrf_token %}
-                <button type="submit" class="nav-link logout-link">
-                    <i class="fas fa-sign-out-alt"></i> Sair
+        <!-- Botão de logout no topo -->
+        <div class="sidebar-logout-top">
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair</span>
                 </button>
             </form>
         </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="{% url 'dashboard' %}" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'listar_medicamentos' %}" class="nav-link">
+                        <i class="fas fa-pills"></i>
+                        <span>Medicamentos</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
     </aside>
 
+    <!-- Conteúdo principal -->
     <main class="main-content">
-        {% block app_content %}
-        {% endblock %}
+        <div class="content-wrapper">
+            {% block app_content %}{% endblock %}
+        </div>
     </main>
+
 </div>
+
+<style>
+/* --- Layout aprimorado --- */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f4f7f6;
+    font-family: 'Roboto', sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px; /* largura menor */
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+    transition: width 0.3s;
+}
+
+/* Header da sidebar */
+.sidebar-header {
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header .fa-user-circle {
+    margin-right: 15px;
+    color: #bdc3c7;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.user-role {
+    font-size: 0.85rem;
+    color: #95a5a6;
+}
+
+/* Logout no topo */
+.sidebar-logout-top {
+    padding: 0.5rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.logout-link {
+    display: flex;
+    align-items: center;
+    color: #e74c3c;
+    width: 100%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    padding: 0.5rem 0;
+}
+
+.logout-link i {
+    margin-right: 10px;
+}
+
+.logout-link:hover {
+    background-color: #e74c3c;
+    color: #fff;
+    border-radius: 5px;
+}
+
+/* Navegação */
+.sidebar-nav {
+    flex-grow: 1;
+    margin-top: 1rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0.95rem 1.5rem;
+    color: #ecf0f1;
+    text-decoration: none;
+    border-left: 4px solid transparent;
+    transition: all 0.2s;
+}
+
+.nav-link i {
+    margin-right: 12px;
+    width: 20px;
+    text-align: center;
+}
+
+.nav-link:hover {
+    background-color: #34495e;
+    border-left: 4px solid #3498db;
+    color: #ffffff;
+}
+
+/* Main content */
+.main-content {
+    flex-grow: 1;
+    padding: 2rem;
+    overflow-y: auto;
+}
+
+/* Wrapper interno do conteúdo */
+.content-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+</style>
 {% endblock %}

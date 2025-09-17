@@ -283,3 +283,127 @@ body > main {
     background-color: var(--cor-fundo); /* Reutiliza a cor do seu body */
     overflow-y: auto; /* Adiciona scroll se o conteúdo for muito grande */
 }
+/* Adicione este código ao final do seu static/css/style.css */
+
+/* --- Estilos da Página de Listagem --- */
+.page-header {
+    margin-bottom: 2rem;
+}
+.page-header h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+.page-subtitle {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    color: #64748b;
+}
+
+/* --- Filtros e Busca no Card --- */
+.card-filters {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--cor-borda);
+    background-color: #f8fafc;
+}
+.search-form {
+    display: flex;
+    gap: 1rem;
+}
+.input-group {
+    flex-grow: 1;
+    position: relative;
+}
+.input-group i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+.input-group input {
+    width: 100%;
+    padding: 0.75rem;
+    padding-left: 35px; /* Espaço para o ícone */
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+/* --- Estilos da Tabela de Dados --- */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.data-table th {
+    background-color: #f8fafc; /* Cor de fundo do cabeçalho da tabela */
+}
+.data-table tbody tr:nth-child(even) {
+    background-color: #f8fafc; /* Efeito 'zebra' para melhor leitura */
+}
+.data-table tbody tr:hover {
+    background-color: #f1f5f9; /* Destaque ao passar o mouse */
+}
+
+/* --- Célula de Ações com Ícones --- */
+.actions-cell {
+    text-align: right;
+}
+.btn-icon {
+    background: none;
+    border: none;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    line-height: 1;
+    font-size: 1rem;
+    color: #64748b;
+    transition: all 0.2s ease;
+}
+.btn-icon:hover {
+    background-color: #e2e8f0;
+    color: var(--cor-texto-principal);
+}
+.btn-edit:hover { color: var(--cor-primaria); }
+.btn-delete:hover { color: #dc3545; }
+
+
+/* --- Badges de Status --- */
+.badge {
+    padding: 0.3em 0.7em;
+    border-radius: 12px; /* pill shape */
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cor-branca);
+    text-transform: capitalize;
+}
+
+/* Cores dos badges baseadas nas chaves do modelo (LV, RS, RR) */
+.badge-lv { /* Venda Livre */
+    background-color: #28a745; /* Verde */
+}
+.badge-rs { /* Receita Simples */
+    background-color: #007bff; /* Azul */
+}
+.badge-rr { /* Receita Retida */
+    background-color: #fd7e14; /* Laranja */
+}
+
+/* --- Célula de tabela vazia --- */
+.empty-cell {
+    text-align: center;
+    padding: 3rem;
+    color: #64748b;
+}
+
+.btn-primary {
+    background-color: var(--cor-primaria);
+    color: white;
+}
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+.btn-sm { font-size: 0.9rem; padding: 0.4rem 0.8rem; }
+.mt-2 { margin-top: 0.5rem; }
