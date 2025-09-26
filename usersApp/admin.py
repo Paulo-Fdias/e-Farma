@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .forms import CustomUserCreationForm, CustomUserChangeForm
 from .models import CustomUser
+from Farmacia.models import TipoVenda, Medicamento, Cliente, Pedido, ItemPedido, Receita
 
 class CustomUserAdmin(UserAdmin):
     add_form = CustomUserCreationForm
@@ -18,3 +19,10 @@ class CustomUserAdmin(UserAdmin):
     )
 
 admin.site.register(CustomUser, CustomUserAdmin)
+# Registrando os modelos para que apareçam na área administrativa
+admin.site.register(TipoVenda)
+admin.site.register(Medicamento)
+admin.site.register(Cliente)
+admin.site.register(Pedido)
+admin.site.register(ItemPedido)
+admin.site.register(Receita)

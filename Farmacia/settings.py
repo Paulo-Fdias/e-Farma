@@ -15,6 +15,12 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# URL que será usada para acessar os arquivos no navegador.
+MEDIA_URL = '/receitas/'
+
+# Caminho no sistema de arquivos onde o Django irá salvar os arquivos de upload de receitas.
+# BASE_DIR / 'receitas' cria uma pasta chamada 'receitas' na raiz do projeto.
+MEDIA_ROOT = BASE_DIR / 'receitas'
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -132,3 +138,4 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'# Metodo de teste para envia os e-mails para o console
+
