@@ -1,0 +1,81 @@
+{% extends 'farmacia/_layout.html' %}
+
+{% block title %}Lista de Clientes - SysFarma{% endblock %}
+
+{% block app_content %}
+<div class="card" style="max-width: 1100px; width: 100%;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+        <h2>Clientes Cadastrados</h2>
+        <a href="{% url 'create_cliente' %}" class="btn">Adicionar Novo Cliente</a>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+        <form method="get" action="{% url 'listar_clientes' %}">
+            <div style="display: flex; gap: 10px;">
+                <select name="search_field" class="form-control" style="width: 150px;">
+                    <option value="nome" {% if request.GET.search_field == 'nome' %}selected{% endif %}>Nome</option>
+                    <option value="cpf" {% if request.GET.search_field == 'cpf' %}selected{% endif %}>CPF</option>
+                    <option value="email" {% if request.GET.search_field == 'email' %}selected{% endif %}>Email</option>
+                </select>
+                <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Digite o termo para buscar..." class="form-control" style="flex-grow: 1;">
+                <button type="submit" class="btn">Pesquisar</button>
+            </div>
+        </form>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background-color: #f8f9fa;">
+                <th style="padding: 0.75rem;">Nome Completo</th>
+                <th style="padding: 0.75rem;">CPF</th>
+                <th style="padding: 0.75rem;">Telefone</th>
+                <th style="padding: 0.75rem;">E-mail</th>
+                <th style="padding: 0.75rem; width: 180px;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cliente in clientes %}
+                <tr style="border-bottom: 1px solid #f2f2f2;">
+                    <td style="padding: 0.75rem;">{{ cliente.nome }}</td>
+                    <td style="padding: 0.75rem;">{{ cliente.cpf }}</td>
+                    <td style="padding: 0.75rem;">{{ cliente.telefone|default:"-" }}</td>
+                    <td style="padding: 0.75rem;">{{ cliente.email|default:"-" }}</td>
+                    <td style="padding: 0.75rem;">
+                        <a href="{% url 'editar_cliente' pk=cliente.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem;">Editar</a>
+                        <a href="{% url 'deletar_cliente' pk=cliente.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem; background-color: #dc3545;">Deletar</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 2rem; text-align: center; color: #6c757d;">
+                        Nenhum cliente encontrado.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <nav style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+        <div>
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&search_field={{ request.GET.search_field|default:'nome' }}&q={{ request.GET.q|default:'' }}" class="btn" style="background-color: #6c757d;">
+                    &laquo; Anterior
+                </a>
+            {% endif %}
+        </div>
+        <span class="current-page">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.
+        </span>
+        <div>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search_field={{ request.GET.search_field|default:'nome' }}&q={{ request.GET.q|default:'' }}" class="btn" style="background-color: #6c757d;">
+                    Próxima &raquo;
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

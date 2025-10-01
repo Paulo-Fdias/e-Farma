@@ -17,6 +17,12 @@ urlpatterns = [
     path('recover/', views.recoverPwssd, name='recover'),
     path('registration/', views.createUser, name='registration'),
 
+    #CLIENTES
+    path('clientes/',views.ClienteListView.as_view(), name='listar_clientes'),
+    path('clientes/cadastro/', views.ClienteCreateView.as_view(), name='create_cliente'),
+    path('clientes/<int:pk>/editar', views.ClienteUpdateView.as_view(), name='editar_cliente'),
+    path('clientes/<int:pk>/deletar/', views.ClienteDeleteView.as_view(), name='deletar_cliente'),
+
     #CRUD MEDICAMENTOS
     path('listar_medicamentos/', listPillsView.as_view(), name='listar_medicamentos'),
     path('listar_medicamentos/novo/', views.createPill, name='adicionar_medicamento'),
