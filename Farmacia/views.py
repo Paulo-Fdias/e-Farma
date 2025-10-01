@@ -2,18 +2,20 @@ import time
 
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
-
 from usersApp.forms import CustomUserCreationForm
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse_lazy
 from django.contrib.auth.decorators import login_required
-from django.views.generic import ListView
+from django.views.generic import ListView, CreateView
 #from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
-from .models import Medicamento
-from .forms import MedicamentoForm
+from .models import Medicamento, Cliente
+from .forms import MedicamentoForm, ClienteForm
 
 # View para a página inicial (após o logout)
 def home(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
     return render(request, 'Farmacia/home.html')
 def recoverPwssd(request):
     return render(request, template_name='farmacia/password_reset.html')
@@ -109,3 +111,38 @@ def deletePill(request, pk):
         messages.success(request, 'Medicamento excluído com sucesso.')
         return redirect('listar_medicamentos')
     return render(request, 'farmacia/medicamentos_confirm_delete.html', {'medicamento': medicamento})
+
+# OPERAÇÕES NOS CLIENTES
+
+
+class ClienteListView(LoginRequiredMixin, ListView):
+    model = Cliente
+    template_name = 'farmacia/listar_clientes.html'  # Aponta para o nosso template
+    context_object_name = 'clientes'  # Define o nome da lista no template
+    paginate_by = 20  # Quantos clientes por página
+
+    def get_queryset(self):
+        queryset = super().get_queryset().order_by('nome') #Recupera a lista na forma original do BD e ordena por nome.
+        termo_pesquisa = self.request.GET.get('q')
+        campo_pesquisa = self.request.GET.get('search_field')
+
+        if termo_pesquisa and campo_pesquisa:
+            if campo_pesquisa == 'nome':
+                queryset = queryset.filter(nome__icontains=termo_pesquisa)
+            elif campo_pesquisa == 'cpf':
+                queryset = queryset.filter(cpf__icontains=termo_pesquisa)
+
+        return queryset
+
+class ClienteCreateView(LoginRequiredMixin, CreateView):
+    model = Cliente
+    form_class = ClienteForm
+    template_name = 'farmacia/client_form.html'
+    success_url = reverse_lazy('listar_clientes') # Redireciona para a lista após sucesso
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo_pagina'] = 'Cadastro de Clientes'
+        return context
+
+
