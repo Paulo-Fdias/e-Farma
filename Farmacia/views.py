@@ -9,10 +9,10 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 import random
 from django.contrib.auth.decorators import login_required
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 #from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
-from .models import Medicamento, Cliente, ItemPedido
+from .models import Medicamento, Cliente, ItemPedido, Pedido
 from .forms import MedicamentoForm, ClienteForm, PedidoForm, ItemPedidoFormSet
 
 # View para a página inicial (após o logout)
@@ -168,6 +168,12 @@ class ClienteDeleteView(LoginRequiredMixin, DeleteView):
     context_object_name = 'cliente'
 
 # PEDIDOS
+
+class PedidoDetailView(LoginRequiredMixin, DetailView):
+    model = Pedido
+    template_name = 'farmacia/detalhe_pedido.html'
+    context_object_name = 'pedido'
+
 @login_required
 def criar_pedido(request):
     # Instancia os formulários. Se a requisição for POST, preenche com os dados; se for GET, cria formulários vazios.
@@ -214,7 +220,7 @@ def criar_pedido(request):
                     # Gera um número único para o pedido
                     timestamp = timezone.now().strftime('%Y%m%d-%H%M%S')
                     aleatorio = random.randint(1000, 9999)
-                    novo_pedido.numero = f'PEDIDO-{timestamp}-{aleatorio}'
+                    novo_pedido.numero = f'{timestamp}-{aleatorio}'
 
                     # Associa o usuário logado como o vendedor
                     novo_pedido.vendedor = request.user
@@ -252,8 +258,8 @@ def criar_pedido(request):
                     novo_pedido.save()
 
                     messages.success(request, f"Pedido {novo_pedido.numero} criado com sucesso!")
-                    return redirect('dashboard')  # Redireciona para uma página de sucesso
-
+                    # return redirect('dashboard')  # Redireciona para uma página de sucesso
+                    return redirect('detalhe_pedido', pk=novo_pedido.pk)
             except Exception as e:
                 # Captura qualquer erro inesperado durante a transação
                 messages.error(request, f"Ocorreu um erro inesperado ao salvar o pedido: {e}")

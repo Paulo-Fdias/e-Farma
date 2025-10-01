@@ -31,6 +31,7 @@ urlpatterns = [
 
     #PEDIDOS
     path('pedidos/criar/', views.criar_pedido, name='criar_pedido'),
+    path('pedidos/<str:pk>/', views.PedidoDetailView.as_view(), name='detalhe_pedido'),
 ]
 
 #Só terá efeito quando DEBUG=True em settings.py

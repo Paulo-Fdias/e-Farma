@@ -1,0 +1,59 @@
+{% extends 'farmacia/_layout.html' %}
+
+{% block title %}Detalhes do Pedido {{ pedido.numero }} - SysFarma{% endblock %}
+
+{% block app_content %}
+<div class="card" style="max-width: 950px; width: 100%;">
+    
+    <div style="margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid #eee;">
+        <h2>Detalhes do Pedido: <strong>{{ pedido.numero }}</strong></h2>
+{#        <a href="{% url 'listar_pedidos' %}" class="btn" style="background-color: #6c757d; text-decoration: none; color: white;">&laquo; Voltar para a lista de pedidos</a>#}
+    </div>
+
+    <div style="background-color: #f8f9fa; padding: 1.5rem; border-radius: 5px; margin-bottom: 2rem;">
+        <h3 style="margin-top: 0; margin-bottom: 1.5rem; border-bottom: 1px solid #ddd; padding-bottom: 1rem;">Resumo</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div><strong>Cliente:</strong> {{ pedido.cliente.nome }}</div>
+            <div><strong>CPF:</strong> {{ pedido.cliente.cpf }}</div>
+            <div><strong>Data do Pedido:</strong> {{ pedido.data_hora|date:"d/m/Y H:i" }}</div>
+            <div><strong>Vendedor:</strong> {{ pedido.vendedor.get_full_name|default:pedido.vendedor.username }}</div>
+            {% if pedido.endereco %}
+                <div style="grid-column: 1 / -1;"><strong>Endereço de Entrega:</strong> {{ pedido.endereco }}</div>
+            {% endif %}
+            {% if pedido.receita %}
+                <div style="grid-column: 1 / -1;"><strong>Receita Associada:</strong> {{ pedido.receita }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <h3 style="margin-bottom: 1rem;">Itens do Pedido</h3>
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                <th style="padding: 0.75rem;">Medicamento</th>
+                <th style="padding: 0.75rem;">Dosagem</th>
+                <th style="padding: 0.75rem; text-align: center;">Quantidade</th>
+                <th style="padding: 0.75rem; text-align: right;">Preço Unitário</th>
+                <th style="padding: 0.75rem; text-align: right;">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in pedido.itempedido_set.all %}
+            <tr style="border-bottom: 1px solid #f2f2f2;">
+                <td style="padding: 0.75rem;">{{ item.medicamento.nome }}</td>
+                <td style="padding: 0.75rem;">{{ item.medicamento.dosagem|default:'-' }}</td>
+                <td style="padding: 0.75rem; text-align: center;">{{ item.quantidade }}</td>
+                <td style="padding: 0.75rem; text-align: right;">R$ {{ item.medicamento.preco|floatformat:2 }}</td>
+                <td style="padding: 0.75rem; text-align: right;">R$ {{ item.subtotal|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr style="font-weight: bold; font-size: 1.2rem; background-color: #f8f9fa;">
+                <td colspan="4" style="text-align: right; padding: 1rem;">Valor Total do Pedido:</td>
+                <td style="padding: 1rem; text-align: right;">R$ {{ pedido.valor|floatformat:2 }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+{% endblock %}
