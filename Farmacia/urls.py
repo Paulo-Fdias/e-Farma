@@ -28,6 +28,9 @@ urlpatterns = [
     path('listar_medicamentos/novo/', views.createPill, name='adicionar_medicamento'),
     path('listar_medicamentos/<int:pk>/editar/', views.updatePill, name='editar_medicamento'),
     path('listar_medicamentos/<int:pk>/deletar/', views.deletePill, name='deletar_medicamento'),
+
+    #PEDIDOS
+    path('pedidos/criar/', views.criar_pedido, name='criar_pedido'),
 ]
 
 #Só terá efeito quando DEBUG=True em settings.py

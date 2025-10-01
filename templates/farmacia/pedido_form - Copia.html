@@ -1,0 +1,70 @@
+{% extends 'farmacia/_layout.html' %}
+
+{% block title %}{{ titulo_pagina }} - SysFarma{% endblock %}
+
+{% block app_content %}
+<div class="card" style="max-width: 950px; width: 100%;">
+    <form method="post">
+        {% csrf_token %}
+        <h2>{{ titulo_pagina }}</h2>
+
+        <fieldset style="border: 1px solid #ccc; padding: 1rem; border-radius: 5px; margin-bottom: 2rem;">
+            <legend style="padding: 0 0.5rem;">Informações do Pedido</legend>
+            {{ pedido_form.as_p }}
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 1rem; border-radius: 5px;">
+            <legend style="padding: 0 0.5rem;">Itens do Pedido</legend>
+            
+            {{ item_pedido_formset.management_form }}
+            
+            <div id="item-forms-container">
+                {% for form in item_pedido_formset %}
+                    <div class="item-form" style="display: flex; gap: 1rem; align-items: start; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1rem;">
+                        {{ form.as_p }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" id="add-item-btn" class="btn" style="background-color: #28a745;">+ Adicionar Item</button>
+        </fieldset>
+
+        <button type="submit" class="btn" style="margin-top: 2rem;">Salvar Pedido</button>
+    </form>
+</div>
+
+<div id="empty-form-template" style="display: none;">
+    <div class="item-form" style="display: flex; gap: 1rem; align-items: start; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 1rem;">
+        {{ item_pedido_formset.empty_form.as_p }}
+    </div>
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Seleciona os elementos do DOM
+        const addItemBtn = document.getElementById('add-item-btn');
+        const formsContainer = document.getElementById('item-forms-container');
+        const emptyFormTemplate = document.getElementById('empty-form-template').innerHTML;
+        const totalFormsInput = document.getElementById('id_itempedido_set-TOTAL_FORMS');
+
+        // Adiciona um 'escutador' de evento de clique ao botão
+        addItemBtn.addEventListener('click', function() {
+            // Pega o número atual de formulários
+            let currentFormCount = parseInt(totalFormsInput.value);
+
+            // Cria o HTML do novo formulário substituindo '__prefix__' pelo número atual
+            // O '__prefix__' é um placeholder especial do Django
+            const newFormHtml = emptyFormTemplate.replace(/__prefix__/g, currentFormCount);
+
+            // Adiciona o novo formulário ao container
+            formsContainer.insertAdjacentHTML('beforeend', newFormHtml);
+
+            // Incrementa o valor no formulário de gerenciamento
+            totalFormsInput.value = currentFormCount + 1;
+        });
+    });
+</script>
+{% endblock %}

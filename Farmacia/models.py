@@ -95,6 +95,10 @@ class Cliente(models.Model):
         null=True, 
         verbose_name="E-mail"
     )
+    dtNascimento = models.DateTimeField(
+        verbose_name="Data Nascimento"
+    )
+    
 
     class Meta:
         ordering = ['nome']
@@ -139,6 +143,30 @@ class Receita(models.Model):
     def __str__(self):
         return f"Receita {self.numero_receita} - Dr(a). {self.nome_medico}"
 
+# Classe para a tabela Vendedor
+class Vendedor(models.Model):
+    nome = models.CharField(
+    max_length=255, 
+    verbose_name="Nome completo do vendedor"
+    )
+    cpf = models.CharField(
+        max_length=14, 
+        unique=True, 
+        verbose_name="CPF",
+        help_text="Formato: 000.000.000-00"
+    )
+    telefone = models.CharField(
+        max_length=20, 
+        blank=True, 
+        null=True, 
+        verbose_name="Telefone"
+    )
+    email = models.EmailField(
+        blank=True, 
+        null=True, 
+        verbose_name="E-mail"
+    )
+
 # Classe para a tabela Pedido
 class Pedido(models.Model):
     numero = models.CharField(
@@ -167,6 +195,24 @@ class Pedido(models.Model):
         verbose_name="Cliente"
     )
 
+    vendedor = models.ForeignKey(
+        Vendedor,
+        on_delete=models.CASCADE,
+        verbose_name= "vendedor"
+    )
+
+    valor = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        verbose_name="Valor total do pedido (R$)"
+    )
+    endereco = models.CharField(
+        max_length=255,
+        verbose_name="Endereco de Entrega",
+        null=True
+    )
+
+
     class Meta:
         # Ordena os pedidos dos mais recentes para os mais antigos
         ordering = ['-data_hora']
@@ -175,7 +221,7 @@ class Pedido(models.Model):
     def __str__(self):
         # Formata a data para exibição no usuario admin
         data_formatada = self.data_hora.strftime('%d/%m/%Y %H:%M:%S')
-        return f"Pedido {self.numero} - {self.cliente.nome} ({data_formatada})"
+        return f"Pedido {self.numero} - {self.vendedor.nome} - {self.cliente.nome} ({data_formatada})"
 
 # Classe para a tabela ItemPedido
 class ItemPedido(models.Model):
@@ -199,6 +245,7 @@ class ItemPedido(models.Model):
         on_delete=models.PROTECT,
         verbose_name="Medicamento"
     )
+    
 
     class Meta:
         verbose_name = "Item do Pedido"
