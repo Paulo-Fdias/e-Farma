@@ -16,6 +16,7 @@
                 <select name="search_field" class="form-control" style="width: 150px;">
                     <option value="nome" {% if request.GET.search_field == 'nome' %}selected{% endif %}>Nome</option>
                     <option value="cpf" {% if request.GET.search_field == 'cpf' %}selected{% endif %}>CPF</option>
+                    <option value="email" {% if request.GET.search_field == 'email' %}selected{% endif %}>Email</option>
                 </select>
                 <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Digite o termo para buscar..." class="form-control" style="flex-grow: 1;">
                 <button type="submit" class="btn">Pesquisar</button>
@@ -41,8 +42,8 @@
                     <td style="padding: 0.75rem;">{{ cliente.telefone|default:"-" }}</td>
                     <td style="padding: 0.75rem;">{{ cliente.email|default:"-" }}</td>
                     <td style="padding: 0.75rem;">
-{#                        <a href="{% url 'editar_cliente' pk=cliente.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem;">Editar</a>#}
-{#                        <a href="{% url 'deletar_cliente' pk=cliente.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem; background-color: #dc3545;">Deletar</a>#}
+                        <a href="{% url 'editar_cliente' pk=cliente.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem;">Editar</a>
+                        <a href="{% url 'deletar_cliente' pk=cliente.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem; background-color: #dc3545;">Deletar</a>
                     </td>
                 </tr>
             {% empty %}

@@ -6,7 +6,7 @@ from usersApp.forms import CustomUserCreationForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
 from django.contrib.auth.decorators import login_required
-from django.views.generic import ListView, CreateView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 #from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
 from .models import Medicamento, Cliente
@@ -131,6 +131,8 @@ class ClienteListView(LoginRequiredMixin, ListView):
                 queryset = queryset.filter(nome__icontains=termo_pesquisa)
             elif campo_pesquisa == 'cpf':
                 queryset = queryset.filter(cpf__icontains=termo_pesquisa)
+            elif campo_pesquisa == 'email':
+                queryset = queryset.filter(email__icontains=termo_pesquisa)
 
         return queryset
 
@@ -138,11 +140,26 @@ class ClienteCreateView(LoginRequiredMixin, CreateView):
     model = Cliente
     form_class = ClienteForm
     template_name = 'farmacia/client_form.html'
-    success_url = reverse_lazy('listar_clientes') # Redireciona para a lista após sucesso
+    success_url = reverse_lazy('listar_clientes')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo_pagina'] = 'Cadastro de Clientes'
         return context
 
+class ClienteUpdateView(LoginRequiredMixin, UpdateView):
+    model = Cliente
+    form_class = ClienteForm
+    template_name = 'farmacia/client_form.html'
+    success_url = reverse_lazy('listar_clientes')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo_pagina'] = 'Edição da ficha Cliente'
+        return context
+
+class ClienteDeleteView(LoginRequiredMixin, DeleteView):
+    model = Cliente
+    template_name = 'farmacia/cliente_confirm_delete.html'
+    success_url = reverse_lazy('listar_clientes')
+    context_object_name = 'cliente'
