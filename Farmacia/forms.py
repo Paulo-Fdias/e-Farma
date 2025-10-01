@@ -35,43 +35,39 @@ class ClienteForm(forms.ModelForm):
             'email': forms.EmailInput(attrs={'placeholder': 'email@exemplo.com'}),
         }
 #form pedido
+
+
 class PedidoForm(forms.ModelForm):
-    # # timestamp = timezone.now().strftime('%Y%m%d%H%M')
-    # cliente = forms.ModelChoiceField(
-    #     queryset=Cliente.objects.all(),
-    #     label="Cliente",
-    #     widget=forms.Select(attrs={'class': 'form-control'})
-    # )
-
-    # Adicionamos o campo 'numero' aqui, fora do Meta, para customizá-lo
-
     numero = forms.CharField(
         label="Número do Pedido",
-        # O campo será desabilitado no HTML, impedindo a edição.
         widget=forms.TextInput(attrs={
             'placeholder': 'Será gerado automaticamente ao salvar',
             'disabled': True
         }),
-        # required=False pois não esperamos que o usuário o envie.
         required=False
     )
 
     class Meta:
+        # A LINHA ESSENCIAL QUE PROVAVELMENTE ESTÁ FALTANDO É ESTA:
         model = Pedido
-        # Apenas o campo 'cliente' será editável pelo usuário neste formulário.
-        fields = ['cliente']
-        widgets = {
-            'cliente': forms.Select(attrs={'class': 'form-select'})
-        }
 
+        # Os campos que o usuário irá preencher
+        fields = ['cliente', 'endereco', 'receita']
+
+        # Widgets para estilização (opcional, mas bom ter)
+        widgets = {
+            'cliente': forms.Select(attrs={'class': 'form-select'}),
+            'endereco': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Opcional: Digite o endereço para entrega'}),
+            'receita': forms.Select(attrs={'class': 'form-select'}),
+        }
 
 # --- ALTERAÇÃO PARA VÁRIOS ITENS ---
 ItemPedidoFormSet = inlineformset_factory(
     Pedido,
     ItemPedido,
     fields=('medicamento', 'quantidade'),
-    # Agora exibimos 3 formulários de item em branco por padrão
-    extra=1,
+    extra=1, # Começamos com 1 e adicionamos mais com JavaScript
     can_delete=False,
     widgets={
         'medicamento': forms.Select(attrs={'class': 'form-select'}),

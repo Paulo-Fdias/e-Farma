@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 from django.core.validators import FileExtensionValidator#valida se o formato do arquivo é válido
 
 # Classe para a tabela TipoVenda
@@ -143,29 +144,29 @@ class Receita(models.Model):
     def __str__(self):
         return f"Receita {self.numero_receita} - Dr(a). {self.nome_medico}"
 
-# Classe para a tabela Vendedor
-class Vendedor(models.Model):
-    nome = models.CharField(
-    max_length=255, 
-    verbose_name="Nome completo do vendedor"
-    )
-    cpf = models.CharField(
-        max_length=14, 
-        unique=True, 
-        verbose_name="CPF",
-        help_text="Formato: 000.000.000-00"
-    )
-    telefone = models.CharField(
-        max_length=20, 
-        blank=True, 
-        null=True, 
-        verbose_name="Telefone"
-    )
-    email = models.EmailField(
-        blank=True, 
-        null=True, 
-        verbose_name="E-mail"
-    )
+# Classe para a tabela Vendedor ##Vendedor é o USER logado
+# class Vendedor(models.Model):
+#     nome = models.CharField(
+#     max_length=255,
+#     verbose_name="Nome completo do vendedor"
+#     )
+#     cpf = models.CharField(
+#         max_length=14,
+#         unique=True,
+#         verbose_name="CPF",
+#         help_text="Formato: 000.000.000-00"
+#     )
+#     telefone = models.CharField(
+#         max_length=20,
+#         blank=True,
+#         null=True,
+#         verbose_name="Telefone"
+#     )
+#     email = models.EmailField(
+#         blank=True,
+#         null=True,
+#         verbose_name="E-mail"
+#     )
 
 # Classe para a tabela Pedido
 class Pedido(models.Model):
@@ -195,11 +196,14 @@ class Pedido(models.Model):
         verbose_name="Cliente"
     )
 
+    # --- CAMPO CORRIGIDO ---
+    # Aponta para o modelo de usuário que está logado (seu CustomUser)
     vendedor = models.ForeignKey(
-        Vendedor,
-        on_delete=models.CASCADE,
-        verbose_name= "vendedor"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,  # Usamos PROTECT para não perder o histórico de vendas
+        verbose_name="Vendedor"
     )
+    # -----------------------
 
     valor = models.DecimalField(
         max_digits=10,
