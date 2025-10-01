@@ -26,13 +26,17 @@ class MedicamentoForm(forms.ModelForm):
 class ClienteForm(forms.ModelForm):
     class Meta:
         model = Cliente
-        fields = ['nome', 'cpf', 'telefone', 'email']  # Lista de campos do formulário
+        fields = ['nome', 'cpf', 'telefone', 'email', 'dtNascimento']  # Lista de campos do formulário
 
         widgets = {
             'nome': forms.TextInput(attrs={'placeholder': 'Nome completo do cliente'}),
             'cpf': forms.TextInput(attrs={'placeholder': '000.000.000-00'}),
             'telefone': forms.TextInput(attrs={'placeholder': '(00) 00000-0000'}),
             'email': forms.EmailInput(attrs={'placeholder': 'email@exemplo.com'}),
+            'dtNascimento': forms.DateInput(
+                format='%Y-%m-%d', # Formato que o HTML <input type="date"> espera
+                attrs={'type': 'date'}
+            ),
         }
 #form pedido
 
