@@ -174,6 +174,31 @@ class PedidoDetailView(LoginRequiredMixin, DetailView):
     template_name = 'farmacia/detalhe_pedido.html'
     context_object_name = 'pedido'
 
+
+class PedidoListView(LoginRequiredMixin, ListView):
+    model = Pedido
+    template_name = 'farmacia/listar_pedidos.html'
+    context_object_name = 'pedidos'
+    paginate_by = 20  # Mostra 20 pedidos por página
+    ordering = ['-data_hora']  # Ordena pelos mais recentes
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related('cliente', 'vendedor')
+
+        # Pega as datas do formulário de filtro na URL
+        data_inicio = self.request.GET.get('data_inicio')
+        data_fim = self.request.GET.get('data_fim')
+
+        if data_inicio:
+            # __date__gte = "data maior ou igual a"
+            queryset = queryset.filter(data_hora__date__gte=data_inicio)
+
+        if data_fim:
+            # __date__lte = "data menor ou igual a"
+            queryset = queryset.filter(data_hora__date__lte=data_fim)
+
+        return queryset
+
 @login_required
 def criar_pedido(request):
     # Instancia os formulários. Se a requisição for POST, preenche com os dados; se for GET, cria formulários vazios.

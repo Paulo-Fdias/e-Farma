@@ -250,6 +250,9 @@ class ItemPedido(models.Model):
         verbose_name="Medicamento"
     )
     
+    @property
+    def subtotal(self):
+        return self.medicamento.preco * self.quantidade
 
     class Meta:
         verbose_name = "Item do Pedido"

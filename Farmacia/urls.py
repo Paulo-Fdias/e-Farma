@@ -30,6 +30,7 @@ urlpatterns = [
     path('listar_medicamentos/<int:pk>/deletar/', views.deletePill, name='deletar_medicamento'),
 
     #PEDIDOS
+    path('pedidos/',views.PedidoListView.as_view(), name='listar_pedidos'),
     path('pedidos/criar/', views.criar_pedido, name='criar_pedido'),
     path('pedidos/<str:pk>/', views.PedidoDetailView.as_view(), name='detalhe_pedido'),
 ]
