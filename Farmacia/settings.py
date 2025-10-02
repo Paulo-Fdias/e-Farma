@@ -15,12 +15,6 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# URL que será usada para acessar os arquivos no navegador.
-MEDIA_URL = '/receitas/'
-
-# Caminho no sistema de arquivos onde o Django irá salvar os arquivos de upload de receitas.
-# BASE_DIR / 'receitas' cria uma pasta chamada 'receitas' na raiz do projeto.
-MEDIA_ROOT = BASE_DIR / 'receitas'
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -124,18 +118,23 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 AUTH_USER_MODEL = 'usersApp.CustomUser'
-STATIC_URL = 'static/'
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 
+# CONFIGUÇÕES DOS ARQUIVOS ESTATICOS
+STATIC_URL = 'assets/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') #pasta para collecstatic - junta todos arquivos para produção
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
+#CONFIGURAÇÃO DOS MIDIA FILES
+# URL que será exibida para acessar os arquivos no navegador.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# A organização em subpastas (como 'receitas') é feita no models.py. e a gente vai ter para as fotos dos remedios também, alem de poder surgir outros
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'# Metodo de teste para envia os e-mails para o console
 

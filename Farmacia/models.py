@@ -108,6 +108,15 @@ class Cliente(models.Model):
     def __str__(self):
         return self.nome
 
+#função para salvamento dinamico das receitas.
+def caminho_upload_receita(instance, filename):
+    # 'instance' é o objeto do modelo que está sendo salvo (no caso, um Pedido). serve pra recuperar os dados de tudo
+    # 'filename' é o nome original do arquivo
+    cpf_cliente = instance.cliente.cpf
+    numero_pedido = instance.numero
+
+    # Retorna o caminho final do arquivo. Ex: receitas/12345678900/PEDIDO-2025-01/receita.jpg
+    return f'receitas/{cpf_cliente}/{numero_pedido}/{filename}'
 # Classe para a tabela Receita
 class Receita(models.Model):
     numero_receita = models.CharField(
@@ -129,7 +138,7 @@ class Receita(models.Model):
         verbose_name="Data de Emissão da Receita"
     )
     arquivo_receita = models.FileField(
-        upload_to='receitas/',
+        upload_to=caminho_upload_receita,
         verbose_name="Arquivo da Receita (Scan/Foto)",
         help_text="Anexe a imagem ou PDF da receita.",
         validators=[FileExtensionValidator(allowed_extensions=['pdf', 'jpg', 'png'])],
@@ -168,6 +177,9 @@ class Receita(models.Model):
 #         verbose_name="E-mail"
 #     )
 
+
+
+
 # Classe para a tabela Pedido
 class Pedido(models.Model):
     numero = models.CharField(
@@ -180,6 +192,7 @@ class Pedido(models.Model):
         verbose_name="Data e Hora do Pedido"
     )
     # --- Relacionamento com Receita ---
+    # Se pá tem de mover para ITEMPEDIDO
     receita = models.OneToOneField(
         Receita,
         on_delete=models.SET_NULL,
@@ -187,7 +200,7 @@ class Pedido(models.Model):
         null=True,
         blank=True,
     )
-    
+
     # --- Relacionamento com Cliente ---
     cliente = models.ForeignKey(
         Cliente,
@@ -249,8 +262,16 @@ class ItemPedido(models.Model):
         on_delete=models.PROTECT,
         verbose_name="Medicamento"
     )
+    # Cada item do pedido agora pode ter sua própria receita, de forma opcional.
+    receita = models.ForeignKey(
+        Receita,
+        on_delete=models.SET_NULL,
+        verbose_name="Receita Associada ao Item",
+        blank=True, # Torna o campo opcional no Django Admin e nos formulários
+        null=True   # Permite que o valor seja NULO no banco de dados
+    )
     
-    @property
+    @property # campos calculados para o valor dinamico da receita
     def subtotal(self):
         return self.medicamento.preco * self.quantidade
 
