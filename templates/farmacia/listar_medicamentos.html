@@ -8,7 +8,10 @@
     <!-- Cabeçalho da lista -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
         <h2>Medicamentos Cadastrados</h2>
-        <a href="{% url 'adicionar_medicamento' %}" class="btn">Adicionar Novo Medicamento</a>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'filtros_medicamentos' %}" class="btn" style="background-color: #6c757d; color: white;">Filtros Avançados</a>
+            <a href="{% url 'adicionar_medicamento' %}" class="btn">Adicionar Novo Medicamento</a>
+        </div>
     </div>
 
     <!-- Barra de pesquisa -->

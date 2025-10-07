@@ -6,7 +6,10 @@
 <div class="card" style="max-width: 1100px; width: 100%;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
         <h2>Histórico de Pedidos</h2>
-        <a href="{% url 'criar_pedido' %}" class="btn">Registrar Novo Pedido</a>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'filtros_pedidos' %}" class="btn" style="background-color: #6c757d; color: white;">Filtros Avançados</a>
+            <a href="{% url 'criar_pedido' %}" class="btn">Registrar Novo Pedido</a>
+        </div>
     </div>
 
     <form method="get" style="margin-bottom: 2rem; padding: 1rem; background-color: #f8f9fa; border-radius: 5px;">
