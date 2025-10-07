@@ -52,6 +52,15 @@ python manage.py createsuperuser
 ```
 Siga as instruções para criar seu nome de usuário, e-mail e senha.
 
+**4. Popular Banco de dados**
+
+Adicione Medicamentos, Clientes, Tipo de venda e Vendedores ficticios usando o command abaixo
+
+```bash
+python repopulate_db.py
+```
+
+
 ## Executando o Servidor de Desenvolvimento
 
 Após configurar o banco de dados, você pode iniciar o servidor local.
