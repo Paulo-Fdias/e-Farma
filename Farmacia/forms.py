@@ -34,7 +34,7 @@ class ClienteForm(forms.ModelForm):
             'telefone': forms.TextInput(attrs={'placeholder': '(00) 00000-0000'}),
             'email': forms.EmailInput(attrs={'placeholder': 'email@exemplo.com'}),
             'dtNascimento': forms.DateInput(
-                format='%Y-%m-%d', # Formato que o HTML <input type="date"> espera
+                format='%d-%m-%Y', # Formato que o HTML <input type="date"> espera
                 attrs={'type': 'date'}
             ),
         }
@@ -56,21 +56,47 @@ class PedidoForm(forms.ModelForm):
         model = Pedido
 
         # Os campos que o usuário irá preencher
-        fields = ['cliente', 'endereco', 'receita']
+        fields = ['cliente', 'endereco',]
 
         # Widgets para estilização (opcional, mas bom ter)
         widgets = {
             'cliente': forms.Select(attrs={'class': 'form-select'}),
             'endereco': forms.TextInput(
                 attrs={'class': 'form-control', 'placeholder': 'Opcional: Digite o endereço para entrega'}),
-            'receita': forms.Select(attrs={'class': 'form-select'}),
+            # 'receita': forms.Select(attrs={'class': 'form-select'}),
         }
 
-# --- ALTERAÇÃO PARA VÁRIOS ITENS ---
+
+
+#FORMSET PARA A RECEITA NO PEDIDOS
+class ItemPedidoComReceitaForm(forms.ModelForm):
+    # Adicionamos os campos da Receita aqui. Eles não são do modelo ItemPedido,
+
+    # numero_receita = forms.CharField(label="Nº da Receita", required=False,
+    #                                  widget=forms.TextInput(attrs={'class': 'form-control'}))
+    # nome_medico = forms.CharField(label="Nome do Médico", required=False,
+    #                               widget=forms.TextInput(attrs={'class': 'form-control'}))
+    # crm = forms.CharField(label="CRM", required=False, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    # data_emissao = forms.DateField(label="Data de Emissão", required=False,
+    #                                widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}))
+    ##  QUERO RETIRAR ESSES CAMPOS ACIMA DO FORMULÁRIO, E SUBSTITUIR PELO USO DA RECEITA COMO UM ARQUIVO ENVIAVEL
+    arquivo_receita = forms.FileField(
+        label="Anexar Receita (PDF, JPG, PNG)",
+        required=False,
+        widget=forms.ClearableFileInput(attrs={'class': 'form-control'})
+    )
+
+
+    class Meta:
+        model = ItemPedido
+        # Os campos que pertencem diretamente ao ItemPedido
+        fields = ['medicamento', 'quantidade']
+
 ItemPedidoFormSet = inlineformset_factory(
     Pedido,
     ItemPedido,
-    fields=('medicamento', 'quantidade'),
+    form = ItemPedidoComReceitaForm,
+    # fields=('medicamento', 'quantidade'),
     extra=1, # Começamos com 1 e adicionamos mais com JavaScript
     can_delete=False,
     widgets={

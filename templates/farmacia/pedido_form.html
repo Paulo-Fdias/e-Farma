@@ -4,7 +4,8 @@
 
 {% block app_content %}
 <div class="card card-form">
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">>
+{#    enctype="multipart/form-data"> É USADO PARA FORMULÁRIOS QUE FARÃO UPLOAD DE IMAGEM PRO SERVER  #}
         {% csrf_token %}
         <h2>{{ titulo_pagina }}</h2>
 

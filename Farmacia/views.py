@@ -12,8 +12,8 @@ from django.contrib.auth.decorators import login_required
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 #from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
-from .models import Medicamento, Cliente, ItemPedido, Pedido
-from .forms import MedicamentoForm, ClienteForm, PedidoForm, ItemPedidoFormSet
+from .models import Medicamento, Cliente, ItemPedido, Pedido, Receita
+from .forms import MedicamentoForm, ClienteForm, PedidoForm, ItemPedidoFormSet, ItemPedidoComReceitaForm
 
 # View para a página inicial (após o logout)
 def home(request):
@@ -203,7 +203,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
 def criar_pedido(request):
     # Instancia os formulários. Se a requisição for POST, preenche com os dados; se for GET, cria formulários vazios.
     pedido_form = PedidoForm(request.POST or None)
-    item_pedido_formset = ItemPedidoFormSet(request.POST or None)
+    item_pedido_formset = ItemPedidoFormSet(request.POST, request.FILES or None)
 
     if request.method == 'POST':
         # Verifica se o formulário principal e o conjunto de formulários de itens são válidos
@@ -264,11 +264,44 @@ def criar_pedido(request):
                             medicamento = form.cleaned_data['medicamento']
                             quantidade = form.cleaned_data['quantidade']
 
+                            # --- LÓGICA PARA A RECEITA OPCIONAL --- VERSÃO TEXTO
+                            # receita_obj = None
+                            # numero_receita = form.cleaned_data.get('numero_receita')
+                            # # Se o usuário preencheu o número da receita para este item...
+                            # if numero_receita:
+                            #     receita_obj, created = ItemPedidoComReceitaForm.objects.get_or_create(
+                            #         numero_receita=numero_receita,
+                            #         defaults={
+                            #             'nome_medico': form.cleaned_data.get('nome_medico', ''),
+                            #             'crm': form.cleaned_data.get('crm', ''),
+                            #             'data_emissao': form.cleaned_data.get('data_emissao')
+                            #         }
+                            #     )
+
+                            # --- LÓGICA ATUALIZADA PARA O ARQUIVO --- versão arquivo
+                            receita_obj = None
+                            uploaded_file = form.cleaned_data.get('arquivo_receita')
+
+                            # Se o usuário enviou um arquivo para este item...
+                            if uploaded_file:
+                                # Criamos um objeto Receita.
+                                receita_obj = Receita.objects.create(
+                                    # Geramos um número de receita único para referência
+                                    numero_receita=f"PED-{novo_pedido.numero}-{form.cleaned_data.get('medicamento').id}",
+                                    nome_medico="A ser preenchido",  # Placeholder
+                                    crm="A ser preenchido",  # Placeholder
+                                    data_emissao=timezone.now().date(),
+                                    arquivo_receita=uploaded_file  # Atribuímos o arquivo
+                                )
+
+                            # ------------------------------------
+
                             # Cria o ItemPedido associado ao Pedido principal
                             ItemPedido.objects.create(
                                 pedido=novo_pedido,
                                 medicamento=medicamento,
-                                quantidade=quantidade
+                                quantidade=quantidade,
+                                receita=receita_obj  # <-- Associa a receita ao item
                             )
 
                             # Adiciona o valor deste item ao valor total
@@ -288,7 +321,10 @@ def criar_pedido(request):
             except Exception as e:
                 # Captura qualquer erro inesperado durante a transação
                 messages.error(request, f"Ocorreu um erro inesperado ao salvar o pedido: {e}")
-
+    else:
+        # Se for GET, instancia os formulários vazios
+        pedido_form = PedidoForm()
+        item_pedido_formset = ItemPedidoFormSet()
     # Contexto para a requisição GET (carregamento inicial da página)
     contexto = {
         'pedido_form': pedido_form,
