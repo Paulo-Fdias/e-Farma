@@ -23,16 +23,18 @@ urlpatterns = [
     path('clientes/<int:pk>/editar', views.ClienteUpdateView.as_view(), name='editar_cliente'),
     path('clientes/<int:pk>/deletar/', views.ClienteDeleteView.as_view(), name='deletar_cliente'),
 
-    #CRUD MEDICAMENTOS
+    #MEDICAMENTOS
     path('listar_medicamentos/', listPillsView.as_view(), name='listar_medicamentos'),
     path('listar_medicamentos/novo/', views.createPill, name='adicionar_medicamento'),
     path('listar_medicamentos/<int:pk>/editar/', views.updatePill, name='editar_medicamento'),
     path('listar_medicamentos/<int:pk>/deletar/', views.deletePill, name='deletar_medicamento'),
+    path('medicamentos/filtros/', views.MedicamentoFiltroView.as_view(), name='filtros_medicamentos'),
 
     #PEDIDOS
     path('pedidos/',views.PedidoListView.as_view(), name='listar_pedidos'),
     path('pedidos/criar/', views.criar_pedido, name='criar_pedido'),
     path('pedidos/<str:pk>/', views.PedidoDetailView.as_view(), name='detalhe_pedido'),
+    path('pedidos/filtros/', views.PedidoFiltroView.as_view(), name='filtros_pedidos'),
 ]
 
 #Só terá efeito quando DEBUG=True em settings.py

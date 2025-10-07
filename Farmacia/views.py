@@ -12,8 +12,13 @@ from django.contrib.auth.decorators import login_required
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 #from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
-from .models import Medicamento, Cliente, ItemPedido, Pedido, Receita
+from .models import Medicamento, Cliente, ItemPedido, Pedido, Receita, TipoVenda
 from .forms import MedicamentoForm, ClienteForm, PedidoForm, ItemPedidoFormSet, ItemPedidoComReceitaForm
+from django.db.models import Q, Sum, Avg
+from decimal import Decimal
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 # View para a página inicial (após o logout)
 def home(request):
@@ -332,3 +337,324 @@ def criar_pedido(request):
         'titulo_pagina': 'Criar Novo Pedido'
     }
     return render(request, 'farmacia/pedido_form.html', contexto)
+
+###################FILTROS AVANÇADOS################
+
+# FILTROS AVANÇADOS DE MEDICAMENTOS
+
+class MedicamentoFiltroView(LoginRequiredMixin, ListView):
+    """
+    View para filtros avançados de medicamentos.
+    Permite filtrar por nome, dosagem, quantidade, preço, tipo de venda e data.
+    """
+    model = Medicamento
+    template_name = 'farmacia/filtros_medicamentos.html'
+    context_object_name = 'medicamentos'
+    paginate_by = 20
+
+    def get_queryset(self):
+        """
+        Aplica filtros baseados nos parâmetros da URL.
+        """
+        queryset = Medicamento.objects.select_related('tipo_venda').order_by('nome')
+
+        # Filtro por nome
+        nome = self.request.GET.get('nome', '').strip()
+        if nome:
+            queryset = queryset.filter(nome__icontains=nome)
+
+        # Filtro por dosagem
+        dosagem = self.request.GET.get('dosagem', '').strip()
+        if dosagem:
+            queryset = queryset.filter(dosagem__icontains=dosagem)
+
+        # Filtro por quantidade mínima
+        quantidade_min = self.request.GET.get('quantidade_min', '').strip()
+        if quantidade_min:
+            try:
+                quantidade_min = int(quantidade_min)
+                queryset = queryset.filter(quantidade__gte=quantidade_min)
+            except ValueError:
+                pass
+
+        # Filtro por quantidade máxima
+        quantidade_max = self.request.GET.get('quantidade_max', '').strip()
+        if quantidade_max:
+            try:
+                quantidade_max = int(quantidade_max)
+                queryset = queryset.filter(quantidade__lte=quantidade_max)
+            except ValueError:
+                pass
+
+        # Filtro por preço mínimo
+        preco_min = self.request.GET.get('preco_min', '').strip()
+        if preco_min:
+            try:
+                preco_min = Decimal(preco_min)
+                queryset = queryset.filter(preco__gte=preco_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por preço máximo
+        preco_max = self.request.GET.get('preco_max', '').strip()
+        if preco_max:
+            try:
+                preco_max = Decimal(preco_max)
+                queryset = queryset.filter(preco__lte=preco_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por tipo de venda
+        tipo_venda_id = self.request.GET.get('tipo_venda', '').strip()
+        if tipo_venda_id:
+            try:
+                tipo_venda_id = int(tipo_venda_id)
+                queryset = queryset.filter(tipo_venda_id=tipo_venda_id)
+            except ValueError:
+                pass
+
+        # Filtro por estoque baixo (quantidade igual a zero ou abaixo de um limite)
+        estoque_baixo = self.request.GET.get('estoque_baixo')
+        if estoque_baixo == 'sim':
+            limite_estoque = self.request.GET.get('limite_estoque', '5').strip()
+            try:
+                limite_estoque = int(limite_estoque)
+                queryset = queryset.filter(quantidade__lte=limite_estoque)
+            except ValueError:
+                queryset = queryset.filter(quantidade__lte=5)
+
+        # Filtro por ordenação
+        ordenacao = self.request.GET.get('ordenacao', 'nome')
+        if ordenacao == 'nome':
+            queryset = queryset.order_by('nome')
+        elif ordenacao == 'preco_asc':
+            queryset = queryset.order_by('preco')
+        elif ordenacao == 'preco_desc':
+            queryset = queryset.order_by('-preco')
+        elif ordenacao == 'quantidade_asc':
+            queryset = queryset.order_by('quantidade')
+        elif ordenacao == 'quantidade_desc':
+            queryset = queryset.order_by('-quantidade')
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        """
+        Adiciona dados extras ao contexto para o template.
+        """
+        context = super().get_context_data(**kwargs)
+
+        # Lista de tipos de venda para o select
+        context['tipos_venda'] = TipoVenda.objects.all().order_by('descricao')
+
+        # Preserva os valores dos filtros no formulário
+        context['filtros'] = {
+            'nome': self.request.GET.get('nome', ''),
+            'dosagem': self.request.GET.get('dosagem', ''),
+            'quantidade_min': self.request.GET.get('quantidade_min', ''),
+            'quantidade_max': self.request.GET.get('quantidade_max', ''),
+            'preco_min': self.request.GET.get('preco_min', ''),
+            'preco_max': self.request.GET.get('preco_max', ''),
+            'tipo_venda': self.request.GET.get('tipo_venda', ''),
+            'estoque_baixo': self.request.GET.get('estoque_baixo', ''),
+            'limite_estoque': self.request.GET.get('limite_estoque', '5'),
+            'ordenacao': self.request.GET.get('ordenacao', 'nome'),
+        }
+
+        # Estatísticas dos resultados
+        if self.object_list:
+            context['total_medicamentos'] = self.object_list.count()
+            context['valor_total_estoque'] = sum(
+                med.preco * med.quantidade for med in self.object_list
+            )
+            context['quantidade_total_estoque'] = sum(
+                med.quantidade for med in self.object_list
+            )
+        else:
+            context['total_medicamentos'] = 0
+            context['valor_total_estoque'] = 0
+            context['quantidade_total_estoque'] = 0
+
+        return context
+
+
+# FILTROS AVANÇADOS DE PEDIDOS
+
+class PedidoFiltroView(LoginRequiredMixin, ListView):
+    """
+    View para filtros avançados de pedidos.
+    Permite filtrar por medicamento, data, cliente, vendedor, valor, etc.
+    """
+    model = Pedido
+    template_name = 'farmacia/filtros_pedidos.html'
+    context_object_name = 'pedidos'
+    paginate_by = 20
+
+    def get_queryset(self):
+        """
+        Aplica filtros baseados nos parâmetros da URL.
+        """
+        queryset = Pedido.objects.select_related('cliente', 'vendedor', 'receita').prefetch_related(
+            'itempedido_set__medicamento').order_by('-data_hora')
+
+        # Filtro por número do pedido
+        numero = self.request.GET.get('numero', '').strip()
+        if numero:
+            queryset = queryset.filter(numero__icontains=numero)
+
+        # Filtro por cliente
+        cliente_nome = self.request.GET.get('cliente_nome', '').strip()
+        if cliente_nome:
+            queryset = queryset.filter(cliente__nome__icontains=cliente_nome)
+
+        # Filtro por CPF do cliente
+        cliente_cpf = self.request.GET.get('cliente_cpf', '').strip()
+        if cliente_cpf:
+            queryset = queryset.filter(cliente__cpf__icontains=cliente_cpf)
+
+        # Filtro por vendedor
+        vendedor_id = self.request.GET.get('vendedor', '').strip()
+        if vendedor_id:
+            try:
+                vendedor_id = int(vendedor_id)
+                queryset = queryset.filter(vendedor_id=vendedor_id)
+            except ValueError:
+                pass
+
+        # Filtro por medicamento
+        medicamento_nome = self.request.GET.get('medicamento_nome', '').strip()
+        if medicamento_nome:
+            queryset = queryset.filter(itempedido_set__medicamento__nome__icontains=medicamento_nome).distinct()
+
+        # Filtro por medicamento específico (ID)
+        medicamento_id = self.request.GET.get('medicamento_id', '').strip()
+        if medicamento_id:
+            try:
+                medicamento_id = int(medicamento_id)
+                queryset = queryset.filter(itempedido_set__medicamento_id=medicamento_id).distinct()
+            except ValueError:
+                pass
+
+        # Filtro por data de início
+        data_inicio = self.request.GET.get('data_inicio', '').strip()
+        if data_inicio:
+            queryset = queryset.filter(data_hora__date__gte=data_inicio)
+
+        # Filtro por data de fim
+        data_fim = self.request.GET.get('data_fim', '').strip()
+        if data_fim:
+            queryset = queryset.filter(data_hora__date__lte=data_fim)
+
+        # Filtro por valor mínimo
+        valor_min = self.request.GET.get('valor_min', '').strip()
+        if valor_min:
+            try:
+                valor_min = Decimal(valor_min)
+                queryset = queryset.filter(valor__gte=valor_min)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por valor máximo
+        valor_max = self.request.GET.get('valor_max', '').strip()
+        if valor_max:
+            try:
+                valor_max = Decimal(valor_max)
+                queryset = queryset.filter(valor__lte=valor_max)
+            except (ValueError, TypeError):
+                pass
+
+        # Filtro por pedidos com receita
+        tem_receita = self.request.GET.get('tem_receita')
+        if tem_receita == 'sim':
+            queryset = queryset.filter(receita__isnull=False)
+        elif tem_receita == 'nao':
+            queryset = queryset.filter(receita__isnull=True)
+
+        # Filtro por endereço de entrega
+        endereco = self.request.GET.get('endereco', '').strip()
+        if endereco:
+            queryset = queryset.filter(endereco__icontains=endereco)
+
+        # Filtro por período do dia
+        periodo_dia = self.request.GET.get('periodo_dia')
+        if periodo_dia == 'manha':
+            queryset = queryset.filter(data_hora__time__range=('06:00', '11:59'))
+        elif periodo_dia == 'tarde':
+            queryset = queryset.filter(data_hora__time__range=('12:00', '17:59'))
+        elif periodo_dia == 'noite':
+            queryset = queryset.filter(data_hora__time__range=('18:00', '23:59'))
+        elif periodo_dia == 'madrugada':
+            queryset = queryset.filter(
+                Q(data_hora__time__range=('00:00', '05:59')) |
+                Q(data_hora__time__range=('00:00', '05:59'))
+            )
+
+        # Filtro por ordenação
+        ordenacao = self.request.GET.get('ordenacao', '-data_hora')
+        if ordenacao == 'data_asc':
+            queryset = queryset.order_by('data_hora')
+        elif ordenacao == 'data_desc':
+            queryset = queryset.order_by('-data_hora')
+        elif ordenacao == 'valor_asc':
+            queryset = queryset.order_by('valor')
+        elif ordenacao == 'valor_desc':
+            queryset = queryset.order_by('-valor')
+        elif ordenacao == 'cliente':
+            queryset = queryset.order_by('cliente__nome')
+        elif ordenacao == 'vendedor':
+            queryset = queryset.order_by('vendedor__username')
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        """
+        Adiciona dados extras ao contexto para o template.
+        """
+        context = super().get_context_data(**kwargs)
+
+        # Lista de vendedores para o select
+        context['vendedores'] = User.objects.filter(is_active=True).order_by('username')
+
+        # Lista de medicamentos para o select
+        context['medicamentos'] = Medicamento.objects.all().order_by('nome')
+
+        # Preserva os valores dos filtros no formulário
+        context['filtros'] = {
+            'numero': self.request.GET.get('numero', ''),
+            'cliente_nome': self.request.GET.get('cliente_nome', ''),
+            'cliente_cpf': self.request.GET.get('cliente_cpf', ''),
+            'vendedor': self.request.GET.get('vendedor', ''),
+            'medicamento_nome': self.request.GET.get('medicamento_nome', ''),
+            'medicamento_id': self.request.GET.get('medicamento_id', ''),
+            'data_inicio': self.request.GET.get('data_inicio', ''),
+            'data_fim': self.request.GET.get('data_fim', ''),
+            'valor_min': self.request.GET.get('valor_min', ''),
+            'valor_max': self.request.GET.get('valor_max', ''),
+            'tem_receita': self.request.GET.get('tem_receita', ''),
+            'endereco': self.request.GET.get('endereco', ''),
+            'periodo_dia': self.request.GET.get('periodo_dia', ''),
+            'ordenacao': self.request.GET.get('ordenacao', '-data_hora'),
+        }
+
+        # Estatísticas dos resultados
+        if self.object_list:
+            queryset_stats = self.get_queryset()
+            context['total_pedidos'] = queryset_stats.count()
+            context['valor_total_pedidos'] = queryset_stats.aggregate(
+                total=Sum('valor')
+            )['total'] or 0
+            context['valor_medio_pedidos'] = queryset_stats.aggregate(
+                media=Avg('valor')
+            )['media'] or 0
+            context['total_itens_vendidos'] = queryset_stats.aggregate(
+                total_itens=Sum('itempedido_set__quantidade')
+            )['total_itens'] or 0
+        else:
+            context['total_pedidos'] = 0
+            context['valor_total_pedidos'] = 0
+            context['valor_medio_pedidos'] = 0
+            context['total_itens_vendidos'] = 0
+
+        return context
+
+#------------------------------------------------------

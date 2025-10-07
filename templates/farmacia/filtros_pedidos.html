@@ -1,0 +1,342 @@
+{% extends 'farmacia/base.html' %}
+{% load static %}
+{% load math_filters %}
+
+{% block title %}Filtros de Pedidos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-filter me-2"></i>Filtros Avançados de Pedidos
+                    </h4>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'listar_pedidos' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-list me-1"></i>Listagem Simples
+                        </a>
+                        <a href="{% url 'criar_pedido' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i>Novo Pedido
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Formulário de Filtros -->
+                    <form method="GET" class="mb-4">
+                        <div class="row">
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <label for="numero" class="form-label">Número do Pedido</label>
+                                <input type="text" class="form-control" id="numero" name="numero" 
+                                       value="{{ filtros.numero }}" placeholder="Digite o número...">
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <label for="cliente_nome" class="form-label">Nome do Cliente</label>
+                                <input type="text" class="form-control" id="cliente_nome" name="cliente_nome" 
+                                       value="{{ filtros.cliente_nome }}" placeholder="Digite o nome...">
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <label for="cliente_cpf" class="form-label">CPF do Cliente</label>
+                                <input type="text" class="form-control" id="cliente_cpf" name="cliente_cpf" 
+                                       value="{{ filtros.cliente_cpf }}" placeholder="000.000.000-00">
+                            </div>
+                            
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <label for="vendedor" class="form-label">Vendedor</label>
+                                <select class="form-select" id="vendedor" name="vendedor">
+                                    <option value="">Todos os vendedores</option>
+                                    {% for vendedor in vendedores %}
+                                        <option value="{{ vendedor.id }}" 
+                                                {% if filtros.vendedor == vendedor.id|stringformat:"s" %}selected{% endif %}>
+                                            {{ vendedor.first_name|default:vendedor.username }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <label for="medicamento_nome" class="form-label">Medicamento (Nome)</label>
+                                <input type="text" class="form-control" id="medicamento_nome" name="medicamento_nome" 
+                                       value="{{ filtros.medicamento_nome }}" placeholder="Digite o nome do medicamento...">
+                            </div>
+                            
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <label for="medicamento_id" class="form-label">Medicamento Específico</label>
+                                <select class="form-select" id="medicamento_id" name="medicamento_id">
+                                    <option value="">Todos os medicamentos</option>
+                                    {% for medicamento in medicamentos %}
+                                        <option value="{{ medicamento.id }}" 
+                                                {% if filtros.medicamento_id == medicamento.id|stringformat:"s" %}selected{% endif %}>
+                                            {{ medicamento.nome }} {% if medicamento.dosagem %}({{ medicamento.dosagem }}){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <label for="ordenacao" class="form-label">Ordenar por</label>
+                                <select class="form-select" id="ordenacao" name="ordenacao">
+                                    <option value="-data_hora" {% if filtros.ordenacao == '-data_hora' %}selected{% endif %}>Data (mais recente)</option>
+                                    <option value="data_asc" {% if filtros.ordenacao == 'data_asc' %}selected{% endif %}>Data (mais antiga)</option>
+                                    <option value="valor_desc" {% if filtros.ordenacao == 'valor_desc' %}selected{% endif %}>Valor (maior para menor)</option>
+                                    <option value="valor_asc" {% if filtros.ordenacao == 'valor_asc' %}selected{% endif %}>Valor (menor para maior)</option>
+                                    <option value="cliente" {% if filtros.ordenacao == 'cliente' %}selected{% endif %}>Nome do Cliente</option>
+                                    <option value="vendedor" {% if filtros.ordenacao == 'vendedor' %}selected{% endif %}>Nome do Vendedor</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-2 col-md-6 mb-3">
+                                <label for="data_inicio" class="form-label">Data Início</label>
+                                <input type="date" class="form-control" id="data_inicio" name="data_inicio" 
+                                       value="{{ filtros.data_inicio }}">
+                            </div>
+                            
+                            <div class="col-lg-2 col-md-6 mb-3">
+                                <label for="data_fim" class="form-label">Data Fim</label>
+                                <input type="date" class="form-control" id="data_fim" name="data_fim" 
+                                       value="{{ filtros.data_fim }}">
+                            </div>
+                            
+                            <div class="col-lg-2 col-md-6 mb-3">
+                                <label for="valor_min" class="form-label">Valor Mín. (R$)</label>
+                                <input type="number" class="form-control" id="valor_min" name="valor_min" 
+                                       value="{{ filtros.valor_min }}" step="0.01" min="0" placeholder="0.00">
+                            </div>
+                            
+                            <div class="col-lg-2 col-md-6 mb-3">
+                                <label for="valor_max" class="form-label">Valor Máx. (R$)</label>
+                                <input type="number" class="form-control" id="valor_max" name="valor_max" 
+                                       value="{{ filtros.valor_max }}" step="0.01" min="0" placeholder="999.99">
+                            </div>
+                            
+                            <div class="col-lg-2 col-md-6 mb-3">
+                                <label for="tem_receita" class="form-label">Tem Receita</label>
+                                <select class="form-select" id="tem_receita" name="tem_receita">
+                                    <option value="">Todos</option>
+                                    <option value="sim" {% if filtros.tem_receita == 'sim' %}selected{% endif %}>Com receita</option>
+                                    <option value="nao" {% if filtros.tem_receita == 'nao' %}selected{% endif %}>Sem receita</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-lg-2 col-md-6 mb-3">
+                                <label for="periodo_dia" class="form-label">Período do Dia</label>
+                                <select class="form-select" id="periodo_dia" name="periodo_dia">
+                                    <option value="">Todo o dia</option>
+                                    <option value="manha" {% if filtros.periodo_dia == 'manha' %}selected{% endif %}>Manhã (06h-12h)</option>
+                                    <option value="tarde" {% if filtros.periodo_dia == 'tarde' %}selected{% endif %}>Tarde (12h-18h)</option>
+                                    <option value="noite" {% if filtros.periodo_dia == 'noite' %}selected{% endif %}>Noite (18h-00h)</option>
+                                    <option value="madrugada" {% if filtros.periodo_dia == 'madrugada' %}selected{% endif %}>Madrugada (00h-06h)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-12 mb-3">
+                                <label for="endereco" class="form-label">Endereço de Entrega</label>
+                                <input type="text" class="form-control" id="endereco" name="endereco" 
+                                       value="{{ filtros.endereco }}" placeholder="Digite parte do endereço...">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-1"></i>Filtrar
+                                </button>
+                                <a href="{% url 'filtros_pedidos' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>Limpar Filtros
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <!-- Estatísticas dos Resultados -->
+                    {% if pedidos %}
+                        <div class="alert alert-info">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <strong>{{ total_pedidos }}</strong><br>
+                                    <small>Pedidos encontrados</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>R$ {{ valor_total_pedidos|floatformat:2 }}</strong><br>
+                                    <small>Valor total</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>R$ {{ valor_medio_pedidos|floatformat:2 }}</strong><br>
+                                    <small>Valor médio por pedido</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>{{ total_itens_vendidos }}</strong><br>
+                                    <small>Total de itens vendidos</small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Tabela de Resultados -->
+                    {% if pedidos %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">Número</th>
+                                        <th scope="col">Data/Hora</th>
+                                        <th scope="col">Cliente</th>
+                                        <th scope="col">Vendedor</th>
+                                        <th scope="col">Valor (R$)</th>
+                                        <th scope="col">Receita</th>
+                                        <th scope="col">Medicamentos</th>
+                                        <th scope="col">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pedido in pedidos %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ pedido.numero }}</strong>
+                                            </td>
+                                            <td>
+                                                <small>{{ pedido.data_hora|date:"d/m/Y" }}</small><br>
+                                                <small class="text-muted">{{ pedido.data_hora|time:"H:i" }}</small>
+                                            </td>
+                                            <td>
+                                                <strong>{{ pedido.cliente.nome }}</strong><br>
+                                                <small class="text-muted">{{ pedido.cliente.cpf }}</small>
+                                            </td>
+                                            <td>{{ pedido.vendedor.first_name|default:pedido.vendedor.username }}</td>
+                                            <td>
+                                                <span class="badge {% if pedido.valor > 100 %}bg-success{% elif pedido.valor > 50 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                                    R$ {{ pedido.valor|floatformat:2 }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if pedido.receita %}
+                                                    <span class="badge bg-info text-dark">
+                                                        <i class="fas fa-prescription-bottle-alt me-1"></i>Sim
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">
+                                                        <i class="fas fa-shopping-cart me-1"></i>Não
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small>
+                                                    {% for item in pedido.itempedido_set.all %}
+                                                        <span class="badge bg-light text-dark me-1 mb-1">
+                                                            {{ item.medicamento.nome }} ({{ item.quantidade }}x)
+                                                        </span>
+                                                    {% endfor %}
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <a href="{% url 'detalhe_pedido' pedido.pk %}" 
+                                                       class="btn btn-outline-primary" title="Ver Detalhes">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Paginação -->
+                        {% if is_paginated %}
+                            <nav aria-label="Navegação de páginas">
+                                <ul class="pagination justify-content-center">
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1">Primeira</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Anterior</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    <li class="page-item active">
+                                        <span class="page-link">
+                                            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                                        </span>
+                                    </li>
+                                    
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Próxima</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">Última</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                        
+                    {% else %}
+                        <div class="alert alert-warning text-center">
+                            <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                            <h5>Nenhum pedido encontrado</h5>
+                            <p class="mb-0">Tente ajustar os filtros ou <a href="{% url 'filtros_pedidos' %}">limpar todos os filtros</a>.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// JavaScript para melhorar a experiência do usuário
+document.addEventListener('DOMContentLoaded', function() {
+    // Define data padrão como últimos 30 dias se nenhuma data for especificada
+    const dataInicioInput = document.getElementById('data_inicio');
+    const dataFimInput = document.getElementById('data_fim');
+    
+    // Se não há filtros aplicados, sugerir últimos 30 dias
+    if (!dataInicioInput.value && !dataFimInput.value && !window.location.search.includes('data_')) {
+        const hoje = new Date();
+        const trintaDiasAtras = new Date();
+        trintaDiasAtras.setDate(hoje.getDate() - 30);
+        
+        // Não preenche automaticamente, apenas sugere via placeholder
+        dataInicioInput.placeholder = trintaDiasAtras.toISOString().split('T')[0];
+        dataFimInput.placeholder = hoje.toISOString().split('T')[0];
+    }
+    
+    // Auto-submit do formulário quando os selects principais mudam (opcional)
+    const autoSubmitSelects = document.querySelectorAll('#vendedor, #medicamento_id');
+    autoSubmitSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            // Descomente a linha abaixo se quiser auto-submit
+            // this.form.submit();
+        });
+    });
+    
+    // Validação simples de datas
+    dataInicioInput.addEventListener('change', function() {
+        if (dataFimInput.value && this.value > dataFimInput.value) {
+            alert('A data de início não pode ser posterior à data de fim.');
+            this.value = '';
+        }
+    });
+    
+    dataFimInput.addEventListener('change', function() {
+        if (dataInicioInput.value && this.value < dataInicioInput.value) {
+            alert('A data de fim não pode ser anterior à data de início.');
+            this.value = '';
+        }
+    });
+});
+</script>
+{% endblock %}
