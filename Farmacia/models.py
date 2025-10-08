@@ -112,7 +112,18 @@ class Cliente(models.Model):
 def caminho_upload_receita(instance, filename):
     # Salva o arquivo em uma pasta com o ID da própria receita para garantir que seja único.
     # O 'instance.id' só estará disponível após o primeiro salvamento.
-    return f'receitas/{instance.id}/{filename}'
+    # return f'receitas/{instance.id}/{filename}'
+    print(instance)
+    print(filename)
+    print("numero receita"+instance.numero_receita)
+    print(type(instance))
+    print(instance.id)
+
+    # cpf_cliente = getattr(instance, '_cpf', 'sem-cpf')
+    # numero_pedido = getattr(instance, '_pedido_numero', 'sem-pedido')
+    return f'receitas/{instance.numero_receita}/{filename}.jpg'
+
+    # return f'receitas/{cpf_cliente}/{numero_pedido}/{filename}'
     #OLD
     # cpf_cliente = instance.cliente.cpf
     # return f'receitas/{cpf_cliente}/{instance.id}/{filename}'
@@ -128,8 +139,18 @@ class Receita(models.Model):
         max_length=100,
         unique=True,
         verbose_name="Código/Número da Receita",
-        help_text="Número de controle ou identificador único da receita."
-    )
+        help_text="Número de controle ou identificador único da receita.")
+    # ) TROCANDO POR NUMERO PEDIDO. PELOMENOS POR ENQUANTO
+    # numero_receita = models.CharField(
+    #     max_length=255,
+    #     # unique=True,
+    #     verbose_name="Numero do pedido associado"
+    # )
+    # # medicamento = models.CharField( #Ver com claudio
+    #     max_length=255,
+    #     verbose_name="medicamento associado"
+    # )
+
     nome_medico = models.CharField(
         max_length=255,
         verbose_name="Nome do Médico"
@@ -143,8 +164,8 @@ class Receita(models.Model):
         verbose_name="Data de Emissão da Receita"
     )
     arquivo_receita = models.FileField(
-        # upload_to=caminho_upload_receita,
-        upload_to='receitas/',
+        upload_to=caminho_upload_receita,
+        # upload_to='receita/',
         verbose_name="Arquivo da Receita (Scan/Foto)",
         help_text="Anexe a imagem ou PDF da receita.",
         validators=[FileExtensionValidator(allowed_extensions=['pdf', 'jpg', 'png'])],
