@@ -7,34 +7,39 @@
     <!-- Boas-vindas -->
     <div style="margin-bottom: 2rem; text-align: center;">
         <h1 style="color: var(--cor-primaria); margin-bottom: 0.5rem;">Olá, {{ user.first_name|default:user.username }}!</h1>
-        <p style="color: #555; font-size: 1.1rem; margin-bottom: 0;">Bem-vindo ao SysFarma. Aqui estão os últimos medicamentos cadastrados.</p>
+        <p style="color: #555; font-size: 1.1rem;">Bem-vindo ao SysFarma. Aqui estão os últimos medicamentos cadastrados.</p>
     </div>
 
     <!-- Atalhos Rápidos -->
-    <div style="margin-bottom: 2rem;">
-        <h3 style="margin-bottom: 1rem; color: var(--cor-primaria);">Atalhos Rápidos</h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-            <a href="{% url 'filtros_medicamentos' %}" class="btn" style="background-color: #17a2b8; color: white; text-decoration: none; padding: 1rem; text-align: center;">
-                <i class="fas fa-filter"></i><br>
+    <div style="margin-bottom: 2.5rem;">
+        <h3 style="margin-bottom: 1.2rem; color: var(--cor-primaria); text-align: center;">Atalhos Rápidos</h3>
+        <div style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            text-align: center;
+        ">
+            <a href="{% url 'filtros_medicamentos' %}" class="btn" style="background-color: #17a2b8; color: white; padding: 1.2rem;">
+                <i class="fas fa-filter fa-lg" style="margin-bottom: 8px;"></i><br>
                 Filtros de Medicamentos
             </a>
-            <a href="{% url 'filtros_pedidos' %}" class="btn" style="background-color: #28a745; color: white; text-decoration: none; padding: 1rem; text-align: center;">
-                <i class="fas fa-search"></i><br>
+            <a href="{% url 'filtros_pedidos' %}" class="btn" style="background-color: #28a745; color: white; padding: 1.2rem;">
+                <i class="fas fa-search fa-lg" style="margin-bottom: 8px;"></i><br>
                 Filtros de Pedidos
             </a>
-            <a href="{% url 'criar_pedido' %}" class="btn" style="background-color: #007bff; color: white; text-decoration: none; padding: 1rem; text-align: center;">
-                <i class="fas fa-plus"></i><br>
+            <a href="{% url 'criar_pedido' %}" class="btn" style="background-color: #007bff; color: white; padding: 1.2rem;">
+                <i class="fas fa-plus fa-lg" style="margin-bottom: 8px;"></i><br>
                 Novo Pedido
             </a>
-            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; text-decoration: none; padding: 1rem; text-align: center;">
-                <i class="fas fa-pills"></i><br>
+            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; padding: 1.2rem;">
+                <i class="fas fa-pills fa-lg" style="margin-bottom: 8px;"></i><br>
                 Novo Medicamento
             </a>
         </div>
     </div>
 
     <!-- Últimos Medicamentos -->
-    <div style="margin-bottom: 2rem;">
+    <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <h3 style="margin: 0; color: var(--cor-primaria);">Últimos Medicamentos</h3>
             <div style="display: flex; gap: 10px;">
@@ -43,7 +48,6 @@
             </div>
         </div>
 
-        <!-- Tabela de medicamentos -->
         <div style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse; text-align: left;">
                 <thead>
@@ -74,11 +78,10 @@
                 </tbody>
             </table>
         </div>
-    </div>
 
-    <!-- Total de Medicamentos -->
-    <div style="text-align: right; margin-top: 1rem; font-weight: 600; color: #333;">
-        Total de medicamentos cadastrados: {{ total_medicamentos }}
+        <div style="text-align: right; margin-top: 1.5rem; font-weight: 600; color: #333;">
+            Total de medicamentos cadastrados: {{ total_medicamentos }}
+        </div>
     </div>
 </div>
 {% endblock %}
