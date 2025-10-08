@@ -137,7 +137,7 @@ def caminho_upload_receita(instance, filename):
 class Receita(models.Model):
     numero_receita = models.CharField(
         max_length=100,
-        unique=True,
+        # unique=True,
         verbose_name="Código/Número da Receita",
         help_text="Número de controle ou identificador único da receita.")
     # ) TROCANDO POR NUMERO PEDIDO. PELOMENOS POR ENQUANTO
