@@ -13,27 +13,29 @@
     <!-- Atalhos Rápidos -->
     <div style="margin-bottom: 2.5rem;">
         <h3 style="margin-bottom: 1.2rem; color: var(--cor-primaria); text-align: center;">Atalhos Rápidos</h3>
+        
         <div style="
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(2, 1fr);
             gap: 20px;
+            justify-items: center;
             text-align: center;
         ">
-            <a href="{% url 'create_cliente' %}" class="btn" style="background-color: #17a2b8; color: white; padding: 1.2rem;">
-                <i class="fas fa-filter fa-lg" style="margin-bottom: 8px;"></i><br>
-                Criar Cliente
-            </a>
-            <a href="{% url 'listar_pedidos' %}" class="btn" style="background-color: #28a745; color: white; padding: 1.2rem;">
+            <a href="{% url 'listar_pedidos' %}" class="btn" style="background-color: #28a745; color: white; padding: 1.2rem; width: 100%; max-width: 280px;">
                 <i class="fas fa-search fa-lg" style="margin-bottom: 8px;"></i><br>
                 Filtros de Pedidos
             </a>
-            <a href="{% url 'criar_pedido' %}" class="btn" style="background-color: #007bff; color: white; padding: 1.2rem;">
+            <a href="{% url 'criar_pedido' %}" class="btn" style="background-color: #007bff; color: white; padding: 1.2rem; width: 100%; max-width: 280px;">
                 <i class="fas fa-plus fa-lg" style="margin-bottom: 8px;"></i><br>
                 Novo Pedido
             </a>
-            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; padding: 1.2rem;">
+            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; padding: 1.2rem; width: 100%; max-width: 280px;">
                 <i class="fas fa-pills fa-lg" style="margin-bottom: 8px;"></i><br>
                 Novo Medicamento
+            </a>
+            <a href="{% url 'create_cliente' %}" class="btn" style="background-color: #17a2b8; color: white; padding: 1.2rem; width: 100%; max-width: 280px;">
+                <i class="fas fa-filter fa-lg" style="margin-bottom: 8px;"></i><br>
+                Criar Cliente
             </a>
         </div>
     </div>
