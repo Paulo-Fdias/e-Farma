@@ -45,7 +45,6 @@
                 <td style="padding: 0.75rem; text-align: center;">{{ item.quantidade }}</td>
                 <td style="padding: 0.75rem; text-align: right;">R$ {{ item.medicamento.preco|floatformat:2 }}</td>
                 <td style="padding: 0.75rem; text-align: right;">R$ {{ item.subtotal|floatformat:2 }}</td>
-
                 <td style="padding: 0.75rem;"> ##Exibição da receita
                     {% if item.receita and item.receita.arquivo_receita %}
                         <a href="{{ item.receita.arquivo_receita.url }}" target="_blank" class="btn" style="padding: 5px 10px; font-size: 0.9rem;">

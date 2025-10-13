@@ -1,272 +1,84 @@
-{% extends 'farmacia/base.html' %}
-{% load static %}
-{% load math_filters %}
+{% extends 'farmacia/_layout.html' %}
 
-{% block title %}Filtros de Medicamentos{% endblock %}
+{% block title %}Filtros de Medicamentos - SysFarma{% endblock %}
 
-{% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h4 class="card-title mb-0">
-                        <i class="fas fa-filter me-2"></i>Filtros Avançados de Medicamentos
-                    </h4>
-                    <a href="{% url 'listar_medicamentos' %}" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-list me-1"></i>Listagem Simples
-                    </a>
-                </div>
-                
-                <div class="card-body">
-                    <!-- Formulário de Filtros -->
-                    <form method="GET" class="mb-4">
-                        <div class="row">
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <label for="nome" class="form-label">Nome do Medicamento</label>
-                                <input type="text" class="form-control" id="nome" name="nome" 
-                                       value="{{ filtros.nome }}" placeholder="Digite o nome...">
-                            </div>
-                            
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <label for="dosagem" class="form-label">Dosagem</label>
-                                <input type="text" class="form-control" id="dosagem" name="dosagem" 
-                                       value="{{ filtros.dosagem }}" placeholder="Ex: 500mg, 10ml...">
-                            </div>
-                            
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <label for="tipo_venda" class="form-label">Tipo de Venda</label>
-                                <select class="form-select" id="tipo_venda" name="tipo_venda">
-                                    <option value="">Todos os tipos</option>
-                                    {% for tipo in tipos_venda %}
-                                        <option value="{{ tipo.id }}" 
-                                                {% if filtros.tipo_venda == tipo.id|stringformat:"s" %}selected{% endif %}>
-                                            {{ tipo.descricao }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <label for="ordenacao" class="form-label">Ordenar por</label>
-                                <select class="form-select" id="ordenacao" name="ordenacao">
-                                    <option value="nome" {% if filtros.ordenacao == 'nome' %}selected{% endif %}>Nome</option>
-                                    <option value="preco_asc" {% if filtros.ordenacao == 'preco_asc' %}selected{% endif %}>Preço (menor para maior)</option>
-                                    <option value="preco_desc" {% if filtros.ordenacao == 'preco_desc' %}selected{% endif %}>Preço (maior para menor)</option>
-                                    <option value="quantidade_asc" {% if filtros.ordenacao == 'quantidade_asc' %}selected{% endif %}>Quantidade (menor para maior)</option>
-                                    <option value="quantidade_desc" {% if filtros.ordenacao == 'quantidade_desc' %}selected{% endif %}>Quantidade (maior para menor)</option>
-                                </select>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-lg-2 col-md-6 mb-3">
-                                <label for="quantidade_min" class="form-label">Qtd. Mínima</label>
-                                <input type="number" class="form-control" id="quantidade_min" name="quantidade_min" 
-                                       value="{{ filtros.quantidade_min }}" min="0" placeholder="0">
-                            </div>
-                            
-                            <div class="col-lg-2 col-md-6 mb-3">
-                                <label for="quantidade_max" class="form-label">Qtd. Máxima</label>
-                                <input type="number" class="form-control" id="quantidade_max" name="quantidade_max" 
-                                       value="{{ filtros.quantidade_max }}" min="0" placeholder="999">
-                            </div>
-                            
-                            <div class="col-lg-2 col-md-6 mb-3">
-                                <label for="preco_min" class="form-label">Preço Mín. (R$)</label>
-                                <input type="number" class="form-control" id="preco_min" name="preco_min" 
-                                       value="{{ filtros.preco_min }}" step="0.01" min="0" placeholder="0.00">
-                            </div>
-                            
-                            <div class="col-lg-2 col-md-6 mb-3">
-                                <label for="preco_max" class="form-label">Preço Máx. (R$)</label>
-                                <input type="number" class="form-control" id="preco_max" name="preco_max" 
-                                       value="{{ filtros.preco_max }}" step="0.01" min="0" placeholder="999.99">
-                            </div>
-                            
-                            <div class="col-lg-2 col-md-6 mb-3">
-                                <label class="form-label">Estoque Baixo</label>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="estoque_baixo" 
-                                           name="estoque_baixo" value="sim" 
-                                           {% if filtros.estoque_baixo == 'sim' %}checked{% endif %}>
-                                    <label class="form-check-label" for="estoque_baixo">
-                                        Filtrar estoque baixo
-                                    </label>
-                                </div>
-                            </div>
-                            
-                            <div class="col-lg-2 col-md-6 mb-3">
-                                <label for="limite_estoque" class="form-label">Limite Estoque</label>
-                                <input type="number" class="form-control" id="limite_estoque" name="limite_estoque" 
-                                       value="{{ filtros.limite_estoque }}" min="0" max="100" placeholder="5">
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-primary me-2">
-                                    <i class="fas fa-search me-1"></i>Filtrar
-                                </button>
-                                <a href="{% url 'filtros_medicamentos' %}" class="btn btn-outline-secondary">
-                                    <i class="fas fa-times me-1"></i>Limpar Filtros
-                                </a>
-                            </div>
-                        </div>
-                    </form>
-                    
-                    <!-- Estatísticas dos Resultados -->
-                    {% if medicamentos %}
-                        <div class="alert alert-info">
-                            <div class="row text-center">
-                                <div class="col-md-3">
-                                    <strong>{{ total_medicamentos }}</strong><br>
-                                    <small>Medicamentos encontrados</small>
-                                </div>
-                                <div class="col-md-3">
-                                    <strong>{{ quantidade_total_estoque }}</strong><br>
-                                    <small>Unidades em estoque</small>
-                                </div>
-                                <div class="col-md-3">
-                                    <strong>R$ {{ valor_total_estoque|floatformat:2 }}</strong><br>
-                                    <small>Valor total do estoque</small>
-                                </div>
-                                <div class="col-md-3">
-                                    <strong>R$ {{ valor_total_estoque|div:quantidade_total_estoque|floatformat:2 }}</strong><br>
-                                    <small>Preço médio</small>
-                                </div>
-                            </div>
-                        </div>
-                    {% endif %}
-                    
-                    <!-- Tabela de Resultados -->
-                    {% if medicamentos %}
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th scope="col">Nome</th>
-                                        <th scope="col">Dosagem</th>
-                                        <th scope="col">Quantidade</th>
-                                        <th scope="col">Preço (R$)</th>
-                                        <th scope="col">Tipo de Venda</th>
-                                        <th scope="col">Valor Total</th>
-                                        <th scope="col">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for medicamento in medicamentos %}
-                                        <tr {% if medicamento.quantidade <= 5 %}class="table-warning"{% endif %}>
-                                            <td>
-                                                <strong>{{ medicamento.nome }}</strong>
-                                                {% if medicamento.quantidade == 0 %}
-                                                    <span class="badge bg-danger ms-2">Sem Estoque</span>
-                                                {% elif medicamento.quantidade <= 5 %}
-                                                    <span class="badge bg-warning text-dark ms-2">Estoque Baixo</span>
-                                                {% endif %}
-                                            </td>
-                                            <td>{{ medicamento.dosagem|default:"-" }}</td>
-                                            <td>
-                                                <span class="badge {% if medicamento.quantidade > 10 %}bg-success{% elif medicamento.quantidade > 5 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
-                                                    {{ medicamento.quantidade }}
-                                                </span>
-                                            </td>
-                                            <td>R$ {{ medicamento.preco|floatformat:2 }}</td>
-                                            <td>{{ medicamento.tipo_venda.descricao }}</td>
-                                            <td>R$ {{ medicamento.preco|mul:medicamento.quantidade|floatformat:2 }}</td>
-                                            <td>
-                                                <div class="btn-group btn-group-sm" role="group">
-                                                    <a href="{% url 'editar_medicamento' medicamento.pk %}" 
-                                                       class="btn btn-outline-primary" title="Editar">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
-                                                    <a href="{% url 'deletar_medicamento' medicamento.pk %}" 
-                                                       class="btn btn-outline-danger" title="Excluir">
-                                                        <i class="fas fa-trash"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                        
-                        <!-- Paginação -->
-                        {% if is_paginated %}
-                            <nav aria-label="Navegação de páginas">
-                                <ul class="pagination justify-content-center">
-                                    {% if page_obj.has_previous %}
-                                        <li class="page-item">
-                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1">Primeira</a>
-                                        </li>
-                                        <li class="page-item">
-                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Anterior</a>
-                                        </li>
-                                    {% endif %}
-                                    
-                                    <li class="page-item active">
-                                        <span class="page-link">
-                                            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
-                                        </span>
-                                    </li>
-                                    
-                                    {% if page_obj.has_next %}
-                                        <li class="page-item">
-                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Próxima</a>
-                                        </li>
-                                        <li class="page-item">
-                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">Última</a>
-                                        </li>
-                                    {% endif %}
-                                </ul>
-                            </nav>
-                        {% endif %}
-                        
-                    {% else %}
-                        <div class="alert alert-warning text-center">
-                            <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
-                            <h5>Nenhum medicamento encontrado</h5>
-                            <p class="mb-0">Tente ajustar os filtros ou <a href="{% url 'filtros_medicamentos' %}">limpar todos os filtros</a>.</p>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
+{% block app_content %}
+<div class="card" style="max-width: 950px; width: 100%; margin: auto; padding: 2rem; background-color: #ffffff;">
+
+    <!-- Cabeçalho -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1rem;">
+        <h2>Filtros Avançados de Medicamentos</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'listar_medicamentos' %}" class="btn" style="background-color: #6c757d; color: white;">Listagem Simples</a>
+            <a href="{% url 'filtros_medicamentos' %}" class="btn btn-outline-secondary">Limpar Filtros</a>
         </div>
     </div>
-</div>
 
-<script>
-// JavaScript para melhorar a experiência do usuário
-document.addEventListener('DOMContentLoaded', function() {
-    // Habilita/desabilita o campo limite_estoque baseado no checkbox estoque_baixo
-    const estoqueBaixoCheckbox = document.getElementById('estoque_baixo');
-    const limiteEstoqueInput = document.getElementById('limite_estoque');
-    
-    function toggleLimiteEstoque() {
-        if (estoqueBaixoCheckbox.checked) {
-            limiteEstoqueInput.disabled = false;
-            limiteEstoqueInput.classList.remove('bg-light');
-        } else {
-            limiteEstoqueInput.disabled = true;
-            limiteEstoqueInput.classList.add('bg-light');
-        }
-    }
-    
-    // Inicializa o estado
-    toggleLimiteEstoque();
-    
-    // Adiciona listener para mudanças
-    estoqueBaixoCheckbox.addEventListener('change', toggleLimiteEstoque);
-    
-    // Auto-submit do formulário quando os selects mudam (opcional)
-    const selects = document.querySelectorAll('#ordenacao, #tipo_venda');
-    selects.forEach(select => {
-        select.addEventListener('change', function() {
-            // Remover esta linha se não quiser auto-submit
-            // this.form.submit();
-        });
-    });
-});
-</script>
+    <!-- Formulário de Filtros -->
+    <form id="form-filtros" method="GET" class="mb-4">
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <input type="text" name="nome" value="{{ filtros.nome }}" placeholder="Nome do medicamento" class="form-control" style="flex: 1 1 200px;">
+            <input type="text" name="dosagem" value="{{ filtros.dosagem }}" placeholder="Dosagem" class="form-control" style="flex: 1 1 200px;">
+            <select name="tipo_venda" class="form-select" style="flex: 1 1 200px;">
+                <option value="">Todos os tipos</option>
+                {% for tipo in tipos_venda %}
+                    <option value="{{ tipo.id }}" {% if filtros.tipo_venda == tipo.id|stringformat:"s" %}selected{% endif %}>{{ tipo.descricao }}</option>
+                {% endfor %}
+            </select>
+            <select name="ordenacao" class="form-select" style="flex: 1 1 200px;">
+                <option value="nome" {% if filtros.ordenacao == 'nome' %}selected{% endif %}>Nome</option>
+                <option value="preco_asc" {% if filtros.ordenacao == 'preco_asc' %}selected{% endif %}>Preço ↑</option>
+                <option value="preco_desc" {% if filtros.ordenacao == 'preco_desc' %}selected{% endif %}>Preço ↓</option>
+                <option value="quantidade_asc" {% if filtros.ordenacao == 'quantidade_asc' %}selected{% endif %}>Qtd ↑</option>
+                <option value="quantidade_desc" {% if filtros.ordenacao == 'quantidade_desc' %}selected{% endif %}>Qtd ↓</option>
+            </select>
+            <input type="number" name="quantidade_min" value="{{ filtros.quantidade_min }}" placeholder="Qtd. Mín." class="form-control" style="flex: 1 1 100px;">
+            <input type="number" name="quantidade_max" value="{{ filtros.quantidade_max }}" placeholder="Qtd. Máx." class="form-control" style="flex: 1 1 100px;">
+            <input type="number" name="preco_min" value="{{ filtros.preco_min }}" placeholder="Preço Mín." step="0.01" class="form-control" style="flex: 1 1 100px;">
+            <input type="number" name="preco_max" value="{{ filtros.preco_max }}" placeholder="Preço Máx." step="0.01" class="form-control" style="flex: 1 1 100px;">
+            <input type="checkbox" name="estoque_baixo" value="sim" {% if filtros.estoque_baixo == 'sim' %}checked{% endif %}> Estoque Baixo
+            <input type="number" name="limite_estoque" value="{{ filtros.limite_estoque }}" placeholder="Limite Estoque" class="form-control" style="flex: 1 1 100px;">
+        </div>
+        <div style="margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i> Filtrar</button>
+        </div>
+    </form>
+
+    <!-- Tabela de Medicamentos -->
+    <div class="table-responsive">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background-color: #f8f9fa;">
+                    <th style="padding: 0.75rem;">Nome</th>
+                    <th style="padding: 0.75rem;">Dosagem</th>
+                    <th style="padding: 0.75rem;">Estoque</th>
+                    <th style="padding: 0.75rem;">Preço</th>
+                    <th style="padding: 0.75rem;">Tipo de Venda</th>
+                    <th style="padding: 0.75rem; width: 180px;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for medicamento in medicamentos %}
+                    <tr style="border-bottom: 1px solid #f2f2f2;">
+                        <td style="padding: 0.75rem;">{{ medicamento.nome }}</td>
+                        <td style="padding: 0.75rem;">{{ medicamento.dosagem }}</td>
+                        <td style="padding: 0.75rem;">{{ medicamento.quantidade }}</td>
+                        <td style="padding: 0.75rem;">R$ {{ medicamento.preco|floatformat:2 }}</td>
+                        <td style="padding: 0.75rem;">{{ medicamento.tipo_venda }}</td>
+                        <td style="padding: 0.75rem;">
+                            <a href="{% url 'editar_medicamento' pk=medicamento.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem;">Editar</a>
+                            <a href="{% url 'deletar_medicamento' pk=medicamento.pk %}" class="btn" style="padding: 5px 10px; font-size: 0.9rem; background-color: #dc3545;">Deletar</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="padding: 2rem; text-align: center; color: #6c757d;">
+                            Nenhum medicamento encontrado. Ajuste os filtros ou clique em "Limpar Filtros".
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

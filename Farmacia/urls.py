@@ -33,6 +33,7 @@ urlpatterns = [
     #PEDIDOS
     path('pedidos/',views.PedidoListView.as_view(), name='listar_pedidos'),
     path('pedidos/criar/', views.criar_pedido, name='criar_pedido'),
+    path('pedidos/filtros/', views.PedidoFiltroView.as_view(), name='filtros_pedidos'),
     path('pedidos/<str:pk>/', views.PedidoDetailView.as_view(), name='detalhe_pedido'),
     path('pedidos/filtros/', views.PedidoFiltroView.as_view(), name='filtros_pedidos'),
 ]

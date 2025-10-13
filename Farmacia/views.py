@@ -10,23 +10,28 @@ from django.utils import timezone
 import random
 from django.contrib.auth.decorators import login_required
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
-#from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
+# from pyexpat.errors import messages as pyMessages #old messages, use messages do proprio django
 from django.contrib import messages
-from .models import Medicamento, Cliente, ItemPedido, Pedido, Receita, TipoVenda
-from .forms import MedicamentoForm, ClienteForm, PedidoForm, ItemPedidoFormSet, ItemPedidoComReceitaForm
-from django.db.models import Q, Sum, Avg
+from .models import Medicamento, Cliente, ItemPedido, Pedido, TipoVenda
+from .forms import MedicamentoForm, ClienteForm, PedidoForm, ItemPedidoFormSet
+from django.db.models import Q, Sum, Count, Avg
 from decimal import Decimal
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+
 
 # View para a página inicial (após o logout)
 def home(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
     return render(request, 'Farmacia/home.html')
+
+
 def recoverPwssd(request):
     return render(request, template_name='farmacia/password_reset.html')
+
+
 def createUser(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -42,10 +47,10 @@ def createUser(request):
                 # 'password': password,
             }
             print(message)
-            return render(request, 'Farmacia/CreateUserForm.html',{'message':message})
+            return render(request, 'Farmacia/CreateUserForm.html', {'message': message})
     else:
         form = CustomUserCreationForm()
-    return render(request, 'farmacia/CreateUserForm.html',{'form': form})
+    return render(request, 'farmacia/CreateUserForm.html', {'form': form})
 
 
 # FBV.old
@@ -60,7 +65,6 @@ def dashboard(request):
         'total_medicamentos': Medicamento.objects.count(),
     }
     return render(request, 'Farmacia/dashboard.html', context)
-
 
 
 # @login_required
@@ -82,7 +86,8 @@ class listPillsView(LoginRequiredMixin, ListView):
 
         return queryset
 
-#CUD
+
+# CUD
 
 @login_required
 def createPill(request):
@@ -95,7 +100,6 @@ def createPill(request):
     else:
         form = MedicamentoForm()
     return render(request, 'farmacia/medicamentos_form.html', {'form': form, 'acao': 'Cadastrar'})
-
 
 
 @login_required
@@ -111,6 +115,7 @@ def updatePill(request, pk):
         form = MedicamentoForm(instance=medicamento)
     return render(request, 'farmacia/medicamentos_form.html', {'form': form, 'acao': 'Alterar'})
 
+
 @login_required
 def deletePill(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
@@ -119,6 +124,7 @@ def deletePill(request, pk):
         messages.success(request, 'Medicamento excluído com sucesso.')
         return redirect('listar_medicamentos')
     return render(request, 'farmacia/medicamentos_confirm_delete.html', {'medicamento': medicamento})
+
 
 # OPERAÇÕES NOS CLIENTES
 
@@ -130,7 +136,8 @@ class ClienteListView(LoginRequiredMixin, ListView):
     paginate_by = 20  # Quantos clientes por página
 
     def get_queryset(self):
-        queryset = super().get_queryset().order_by('nome') #Recupera a lista na forma original do BD e ordena por nome.
+        queryset = super().get_queryset().order_by(
+            'nome')  # Recupera a lista na forma original do BD e ordena por nome.
         termo_pesquisa = self.request.GET.get('q')
         campo_pesquisa = self.request.GET.get('search_field')
 
@@ -144,6 +151,7 @@ class ClienteListView(LoginRequiredMixin, ListView):
 
         return queryset
 
+
 class ClienteCreateView(LoginRequiredMixin, CreateView):
     model = Cliente
     form_class = ClienteForm
@@ -154,6 +162,7 @@ class ClienteCreateView(LoginRequiredMixin, CreateView):
         context = super().get_context_data(**kwargs)
         context['titulo_pagina'] = 'Cadastro de Clientes'
         return context
+
 
 class ClienteUpdateView(LoginRequiredMixin, UpdateView):
     model = Cliente
@@ -166,11 +175,13 @@ class ClienteUpdateView(LoginRequiredMixin, UpdateView):
         context['titulo_pagina'] = 'Edição da ficha Cliente'
         return context
 
+
 class ClienteDeleteView(LoginRequiredMixin, DeleteView):
     model = Cliente
     template_name = 'farmacia/cliente_confirm_delete.html'
     success_url = reverse_lazy('listar_clientes')
     context_object_name = 'cliente'
+
 
 # PEDIDOS
 
@@ -204,17 +215,14 @@ class PedidoListView(LoginRequiredMixin, ListView):
 
         return queryset
 
+
 @login_required
 def criar_pedido(request):
     # Instancia os formulários. Se a requisição for POST, preenche com os dados; se for GET, cria formulários vazios.
-    # pedido_form = PedidoForm(request.POST or None)
-    # item_pedido_formset = ItemPedidoFormSet(request.POST, request.FILES )
+    pedido_form = PedidoForm(request.POST or None)
+    item_pedido_formset = ItemPedidoFormSet(request.POST or None)
 
     if request.method == 'POST':
-        pedido_form = PedidoForm(request.POST)
-        # IMPORTANTE: Passar request.FILES para o formset
-        item_pedido_formset = ItemPedidoFormSet(request.POST, request.FILES)
-
         # Verifica se o formulário principal e o conjunto de formulários de itens são válidos
         if pedido_form.is_valid() and item_pedido_formset.is_valid():
 
@@ -273,54 +281,11 @@ def criar_pedido(request):
                             medicamento = form.cleaned_data['medicamento']
                             quantidade = form.cleaned_data['quantidade']
 
-                            # --- LÓGICA PARA A RECEITA OPCIONAL --- VERSÃO TEXTO
-                            # receita_obj = None
-                            # numero_receita = form.cleaned_data.get('numero_receita')
-                            # # Se o usuário preencheu o número da receita para este item...
-                            # if numero_receita:
-                            #     receita_obj, created = ItemPedidoComReceitaForm.objects.get_or_create(
-                            #         numero_receita=numero_receita,
-                            #         defaults={
-                            #             'nome_medico': form.cleaned_data.get('nome_medico', ''),
-                            #             'crm': form.cleaned_data.get('crm', ''),
-                            #             'data_emissao': form.cleaned_data.get('data_emissao')
-                            #         }
-                            #     )
-
-                            # --- LÓGICA ATUALIZADA PARA O ARQUIVO --- versão arquivo
-                            receita_obj = None
-                            uploaded_file = form.cleaned_data.get('arquivo_receita')
-
-                            # Se o usuário enviou um arquivo para este item...
-                            if uploaded_file:
-                                #Criamos aqui um objeto para o cliente, com o intuito de utilizar os dados
-                                cliente_obj = pedido_form.cleaned_data['cliente']
-
-                                #Agora é possivel definirmos uma variavel com o caminho dinamicamente ao cliente logado e nºpedido
-                                # novo_caminho = f"{cliente_obj.cpf}/{novo_pedido.numero}/{uploaded_file.name}"
-                                # #Aqui atualizamo o uplaoded_file com o caminho customizado gerado
-                                uploaded_file.name = f"{form.cleaned_data.get('medicamento').id}"
-                                # Criamos um objeto Receita.
-                                receita_obj = Receita.objects.create(
-                                    # Geramos um número de receita único para referência
-                                    numero_receita=f"{novo_pedido.numero}",
-                                    # numero_receita=f"{novo_pedido.numero}",
-                                    # medicamento=form.cleaned_data.get('medicamento').id,
-                                    nome_medico="A ser preenchido",  # Placeholder
-                                    crm="A ser preenchido",  # Placeholder
-                                    data_emissao=timezone.now().date(),
-                                    arquivo_receita=uploaded_file  # Atribuímos o arquivo
-                                )
-
-
-                            # ------------------------------------
-
                             # Cria o ItemPedido associado ao Pedido principal
                             ItemPedido.objects.create(
                                 pedido=novo_pedido,
                                 medicamento=medicamento,
-                                quantidade=quantidade,
-                                receita=receita_obj  # <-- Associa a receita ao item
+                                quantidade=quantidade
                             )
 
                             # Adiciona o valor deste item ao valor total
@@ -339,13 +304,8 @@ def criar_pedido(request):
                     return redirect('detalhe_pedido', pk=novo_pedido.pk)
             except Exception as e:
                 # Captura qualquer erro inesperado durante a transação
-                print(f"TIPO DO ERRO: {type(e)}")
-                print(f"MENSAGEM DO ERRO: {e}")
                 messages.error(request, f"Ocorreu um erro inesperado ao salvar o pedido: {e}")
-    else:
-        # Se for GET, instancia os formulários vazios
-        pedido_form = PedidoForm()
-        item_pedido_formset = ItemPedidoFormSet()
+
     # Contexto para a requisição GET (carregamento inicial da página)
     contexto = {
         'pedido_form': pedido_form,
@@ -354,7 +314,6 @@ def criar_pedido(request):
     }
     return render(request, 'farmacia/pedido_form.html', contexto)
 
-###################FILTROS AVANÇADOS################
 
 # FILTROS AVANÇADOS DE MEDICAMENTOS
 
@@ -672,5 +631,3 @@ class PedidoFiltroView(LoginRequiredMixin, ListView):
             context['total_itens_vendidos'] = 0
 
         return context
-
-#------------------------------------------------------

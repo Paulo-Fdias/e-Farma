@@ -1,7 +1,10 @@
 from django import template
 ### ESSES CALCULOS SÓ SERVEM PARA OS TEMPLATES, E SERÃO UTILIZADOS APENAS NELES ESPECIFICAMENTE PARA FILTROS.
 ### OUTRO CALCULOS CENTRAIS E MAIS COMPLEXOS DEVEM SER CRIADO UTILIZANDO @PROPERTY NO MODEL.PY
+from django import template
+
 register = template.Library()
+
 
 @register.filter
 def mul(value, arg):
