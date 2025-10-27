@@ -16,26 +16,34 @@
         
         <div style="
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
             justify-items: center;
             text-align: center;
         ">
-            <a href="{% url 'listar_pedidos' %}" class="btn" style="background-color: #28a745; color: white; padding: 1.2rem; width: 100%; max-width: 280px;">
+            <a href="{% url 'listar_pedidos' %}" class="btn" style="background-color: #28a745; color: white; padding: 1rem; width: 100%; max-width: 200px;">
                 <i class="fas fa-search fa-lg" style="margin-bottom: 8px;"></i><br>
                 Filtros de Pedidos
             </a>
-            <a href="{% url 'criar_pedido' %}" class="btn" style="background-color: #007bff; color: white; padding: 1.2rem; width: 100%; max-width: 280px;">
+            <a href="{% url 'criar_pedido' %}" class="btn" style="background-color: #007bff; color: white; padding: 1rem; width: 100%; max-width: 200px;">
                 <i class="fas fa-plus fa-lg" style="margin-bottom: 8px;"></i><br>
                 Novo Pedido
             </a>
-            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; padding: 1.2rem; width: 100%; max-width: 280px;">
+            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; padding: 1rem; width: 100%; max-width: 200px;">
                 <i class="fas fa-pills fa-lg" style="margin-bottom: 8px;"></i><br>
                 Novo Medicamento
             </a>
-            <a href="{% url 'create_cliente' %}" class="btn" style="background-color: #17a2b8; color: white; padding: 1.2rem; width: 100%; max-width: 280px;">
-                <i class="fas fa-filter fa-lg" style="margin-bottom: 8px;"></i><br>
+            <a href="{% url 'create_cliente' %}" class="btn" style="background-color: #17a2b8; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-user-plus fa-lg" style="margin-bottom: 8px;"></i><br>
                 Criar Cliente
+            </a>
+            <a href="{% url 'filtros_medicamentos' %}" class="btn" style="background-color: #6f42c1; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-filter fa-lg" style="margin-bottom: 8px;"></i><br>
+                Filtros Medicamentos
+            </a>
+            <a href="{% url 'relatorio_cliente_medicamento' %}" class="btn" style="background-color: #fd7e14; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-chart-bar fa-lg" style="margin-bottom: 8px;"></i><br>
+                Relatório Cliente-Med
             </a>
         </div>
     </div>

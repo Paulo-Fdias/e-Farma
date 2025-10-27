@@ -1,0 +1,277 @@
+{% extends 'farmacia/_layout.html' %}
+{% load static %}
+{% load math_filters %}
+
+{% block title %}Relatório Cliente-Medicamento - SysFarma{% endblock %}
+
+{% block app_content %}
+<div class="card" style="max-width: 1400px; width: 100%; margin: auto; padding: 2rem; background-color: #ffffff;">
+    
+    <!-- Cabeçalho da página -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #eee;">
+        <h2>Relatório Cliente-Medicamento</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'dashboard' %}" class="btn" style="background-color: #6c757d; color: white;">Voltar ao Dashboard</a>
+        </div>
+    </div>
+    
+    <!-- Formulário de Filtros -->
+    <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #eee;">
+        <h4 style="margin-bottom: 1rem; color: #495057;">Filtros do Relatório</h4>
+        <form method="GET">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label>Cliente:</label>
+                    <select name="cliente_id" class="form-control">
+                        <option value="">Todos os clientes</option>
+                        {% for cliente in clientes %}
+                            <option value="{{ cliente.id }}" 
+                                    {% if filtros.cliente_id == cliente.id|stringformat:"s" %}selected{% endif %}>
+                                {{ cliente.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label>Medicamento:</label>
+                    <select name="medicamento_id" class="form-control">
+                        <option value="">Todos os medicamentos</option>
+                        {% for medicamento in medicamentos %}
+                            <option value="{{ medicamento.id }}" 
+                                    {% if filtros.medicamento_id == medicamento.id|stringformat:"s" %}selected{% endif %}>
+                                {{ medicamento.nome }}{% if medicamento.dosagem %} ({{ medicamento.dosagem }}){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label>Vendedor:</label>
+                    <select name="vendedor_id" class="form-control">
+                        <option value="">Todos os vendedores</option>
+                        {% for vendedor in vendedores %}
+                            <option value="{{ vendedor.id }}" 
+                                    {% if filtros.vendedor_id == vendedor.id|stringformat:"s" %}selected{% endif %}>
+                                {{ vendedor.first_name|default:vendedor.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label>Data Início:</label>
+                    <input type="date" name="data_inicio" value="{{ filtros.data_inicio }}" class="form-control">
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label>Data Fim:</label>
+                    <input type="date" name="data_fim" value="{{ filtros.data_fim }}" class="form-control">
+                </div>
+                
+                <div>
+                    <label>Valor Mínimo (R$):</label>
+                    <input type="number" name="valor_minimo" value="{{ filtros.valor_minimo }}" step="0.01" min="0" placeholder="0.00" class="form-control">
+                </div>
+                
+                <div>
+                    <label>Valor Máximo (R$):</label>
+                    <input type="number" name="valor_maximo" value="{{ filtros.valor_maximo }}" step="0.01" min="0" placeholder="9999.99" class="form-control">
+                </div>
+                
+                <div style="display: flex; gap: 10px; align-items: end;">
+                    <button type="submit" class="btn">Gerar Relatório</button>
+                    <a href="{% url 'relatorio_cliente_medicamento' %}" class="btn" style="background-color: #6c757d; color: white;">Limpar Filtros</a>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Resumo Estatístico -->
+    {% if resumo.total_itens > 0 %}
+        <div style="background-color: #d1ecf1; border: 1px solid #bee5eb; padding: 1.5rem; border-radius: 5px; margin-bottom: 1.5rem;">
+            <h4 style="margin-bottom: 1rem; color: #0c5460;">Resumo do Relatório</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; text-align: center;">
+                <div>
+                    <strong style="font-size: 1.2em; color: #0c5460;">{{ resumo.total_itens }}</strong><br>
+                    <small>Total de Transações</small>
+                </div>
+                <div>
+                    <strong style="font-size: 1.2em; color: #0c5460;">{{ resumo.total_clientes_distintos }}</strong><br>
+                    <small>Clientes Únicos</small>
+                </div>
+                <div>
+                    <strong style="font-size: 1.2em; color: #0c5460;">{{ resumo.total_medicamentos_distintos }}</strong><br>
+                    <small>Medicamentos Únicos</small>
+                </div>
+                <div>
+                    <strong style="font-size: 1.2em; color: #0c5460;">{{ resumo.quantidade_total_medicamentos }}</strong><br>
+                    <small>Unidades Vendidas</small>
+                </div>
+                <div>
+                    <strong style="font-size: 1.2em; color: #0c5460;">R$ {{ resumo.valor_total|floatformat:2 }}</strong><br>
+                    <small>Valor Total</small>
+                </div>
+                <div>
+                    <strong style="font-size: 1.2em; color: #0c5460;">R$ {{ resumo.valor_medio_por_item|floatformat:2 }}</strong><br>
+                    <small>Valor Médio por Item</small>
+                </div>
+                {% if resumo.periodo_inicio and resumo.periodo_fim %}
+                <div>
+                    <strong style="font-size: 1.2em; color: #0c5460;">{{ resumo.periodo_inicio|date:"d/m/Y" }} a {{ resumo.periodo_fim|date:"d/m/Y" }}</strong><br>
+                    <small>Período Analisado</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Tabela de Resultados -->
+    {% if itens_relatorio %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9em;">
+                <thead>
+                    <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                        <th style="padding: 0.6rem;">Cliente</th>
+                        <th style="padding: 0.6rem;">Medicamento</th>
+                        <th style="padding: 0.6rem;">Tipo Venda</th>
+                        <th style="padding: 0.6rem;">Qtd</th>
+                        <th style="padding: 0.6rem;">Preço Unit.</th>
+                        <th style="padding: 0.6rem;">Total</th>
+                        <th style="padding: 0.6rem;">Data</th>
+                        <th style="padding: 0.6rem;">Pedido</th>
+                        <th style="padding: 0.6rem;">Vendedor</th>
+                        <th style="padding: 0.6rem;">Receita</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in itens_relatorio %}
+                        <tr style="border-bottom: 1px solid #f2f2f2;">
+                            <td style="padding: 0.6rem;">
+                                <strong>{{ item.cliente_nome }}</strong><br>
+                                <small style="color: #6c757d;">
+                                    CPF: {{ item.cliente_cpf }}<br>
+                                    {% if item.cliente_telefone %}Tel: {{ item.cliente_telefone }}<br>{% endif %}
+                                    {% if item.cliente_email %}{{ item.cliente_email }}{% endif %}
+                                </small>
+                            </td>
+                            <td style="padding: 0.6rem;">
+                                <strong>{{ item.medicamento_nome }}</strong><br>
+                                {% if item.medicamento_dosagem %}
+                                    <small style="color: #6c757d;">{{ item.medicamento_dosagem }}</small>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 0.6rem;">
+                                <span style="background-color: #e9ecef; color: #495057; padding: 2px 6px; border-radius: 3px; font-size: 0.8em;">
+                                    {{ item.medicamento_tipo_venda }}
+                                </span>
+                            </td>
+                            <td style="padding: 0.6rem; text-align: center;">
+                                <strong>{{ item.quantidade }}</strong>
+                            </td>
+                            <td style="padding: 0.6rem; text-align: right;">
+                                R$ {{ item.preco_unitario|floatformat:2 }}
+                            </td>
+                            <td style="padding: 0.6rem; text-align: right;">
+                                <strong>R$ {{ item.valor_total|floatformat:2 }}</strong>
+                            </td>
+                            <td style="padding: 0.6rem;">
+                                {{ item.data_pedido|date:"d/m/Y H:i" }}
+                            </td>
+                            <td style="padding: 0.6rem;">
+                                <small>{{ item.numero_pedido }}</small>
+                            </td>
+                            <td style="padding: 0.6rem;">
+                                {{ item.vendedor_nome }}
+                            </td>
+                            <td style="padding: 0.6rem;">
+                                {% if item.receita_numero %}
+                                    <span style="background-color: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px; font-size: 0.8em;">
+                                        {{ item.receita_numero }}
+                                    </span>
+                                {% else %}
+                                    <span style="color: #6c757d; font-size: 0.8em;">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Rodapé com totais -->
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #dee2e6;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>Total de {{ resumo.total_itens }} transação{{ resumo.total_itens|pluralize:"ões" }} encontrada{{ resumo.total_itens|pluralize:"s" }}</strong>
+                </div>
+                <div style="text-align: right;">
+                    <strong style="font-size: 1.1em;">
+                        Valor Total: R$ {{ resumo.valor_total|floatformat:2 }}
+                    </strong>
+                </div>
+            </div>
+        </div>
+        
+    {% else %}
+        <div style="padding: 3rem; text-align: center; color: #6c757d; background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px;">
+            <h5>Nenhum dado encontrado</h5>
+            <p>Não foram encontradas transações com os filtros aplicados.</p>
+            <p>Tente:</p>
+            <ul style="list-style: none; padding: 0;">
+                <li>• Ampliar o período de datas</li>
+                <li>• Remover alguns filtros</li>
+                <li>• Verificar se existem pedidos cadastrados</li>
+            </ul>
+        </div>
+    {% endif %}
+    
+</div>
+
+<script>
+// JavaScript para melhorar a experiência do usuário
+document.addEventListener('DOMContentLoaded', function() {
+    // Validação simples de datas
+    const dataInicio = document.querySelector('input[name="data_inicio"]');
+    const dataFim = document.querySelector('input[name="data_fim"]');
+    
+    if (dataInicio && dataFim) {
+        dataInicio.addEventListener('change', function() {
+            if (dataFim.value && this.value > dataFim.value) {
+                alert('A data de início não pode ser posterior à data de fim.');
+                this.value = '';
+            }
+        });
+        
+        dataFim.addEventListener('change', function() {
+            if (dataInicio.value && this.value < dataInicio.value) {
+                alert('A data de fim não pode ser anterior à data de início.');
+                this.value = '';
+            }
+        });
+    }
+    
+    // Validação de valores
+    const valorMin = document.querySelector('input[name="valor_minimo"]');
+    const valorMax = document.querySelector('input[name="valor_maximo"]');
+    
+    if (valorMin && valorMax) {
+        valorMin.addEventListener('change', function() {
+            if (valorMax.value && parseFloat(this.value) > parseFloat(valorMax.value)) {
+                alert('O valor mínimo não pode ser maior que o valor máximo.');
+                this.value = '';
+            }
+        });
+        
+        valorMax.addEventListener('change', function() {
+            if (valorMin.value && parseFloat(this.value) < parseFloat(valorMin.value)) {
+                alert('O valor máximo não pode ser menor que o valor mínimo.');
+                this.value = '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
