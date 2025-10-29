@@ -527,7 +527,7 @@ class PedidoFiltroView(LoginRequiredMixin, ListView):
         """
         Aplica filtros baseados nos parâmetros da URL.
         """
-        queryset = Pedido.objects.select_related('cliente', 'vendedor', 'receita').prefetch_related(
+        queryset = Pedido.objects.select_related('cliente', 'vendedor', ).prefetch_related(
             'itempedido_set__medicamento').order_by('-data_hora')
 
         # Filtro por número do pedido
@@ -680,7 +680,7 @@ class PedidoFiltroView(LoginRequiredMixin, ListView):
                 media=Avg('valor')
             )['media'] or 0
             context['total_itens_vendidos'] = queryset_stats.aggregate(
-                total_itens=Sum('itempedido_set__quantidade')
+                total_itens=Sum('itempedido__quantidade')
             )['total_itens'] or 0
         else:
             context['total_pedidos'] = 0
