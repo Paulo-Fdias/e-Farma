@@ -23,19 +23,21 @@
                 <input type="date" name="data_fim" value="{{ request.GET.data_fim }}" id="id_data_fim" class="form-control">
             </div>
             <button type="submit" class="btn">Filtrar</button>
+            </div>
             {#Botão do export#}
-            <a href="{% url 'exportar_pedidos_pdf' %}?{{ request.GET.urlencode }}"
-               class="btn"
-               style="background-color: #b81717; color: white; text-decoration: none;"
-               target="_blank"> Exportar para PDF
-            </a>
-            <a href="{% url 'exportar_pedidos_xlsx' %}?{{ request.GET.urlencode }}"
-               class="btn"
-               style="background-color: #28a745; color: white; text-decoration: none;"
-               target="_blank"> Exportar para xlsx
-            </a>
+{#            Alterado e adicionado a pagina de relatorios#}
+{#            <a href="{% url 'exportar_pedidos_pdf' %}?{{ request.GET.urlencode }}"#}
+{#               class="btn"#}
+{#               style="background-color: #b81717; color: white; text-decoration: none;"#}
+{#               target="_blank"> Exportar para PDF#}
+{#            </a>#}
+{#            <a href="{% url 'exportar_pedidos_xlsx' %}?{{ request.GET.urlencode }}"#}
+{#               class="btn"#}
+{#               style="background-color: #28a745; color: white; text-decoration: none;"#}
+{#               target="_blank"> Exportar para xlsx#}
+{#            </a>#}
             {# #}
-        </div>
+{#        </div>#}
     </form>
 
     <table style="width: 100%;">

@@ -87,23 +87,44 @@ def render_relatorio_xlsx(request, itens_relatorio, resumo, filtros):
 
     # Cabeçalho
     columns = [
-        'Cliente', 'CPF', 'Medicamento', 'Dosagem',
-        'Quantidade Total Vendida', 'Valor Total Gasto (R$)'
+        'Cliente', 'CPF', 'Medicamento', 'Tipo de med.',
+        'Quantidade Total Vendida', 'Vendedor','Valor Total(R$)'
     ]
     ws.append(columns)
     for cell in ws[1]: cell.font = Font(bold=True)
 
     # Dados
+    print("Relatorio", itens_relatorio)
     for item in itens_relatorio:
         row_data = [
-            item.cliente.nome,
-            item.cliente.cpf,
-            item.medicamento.nome,
-            item.medicamento.dosagem,
-            item.quantidade_total,
+            item.cliente_nome,
+            item.cliente_cpf,
+            item.medicamento_nome,
+            # item.medicamento.dosagem,
+            item.medicamento_tipo_venda,
+            item.vendedor_nome,
+            item.quantidade,
             item.valor_total
         ]
         ws.append(row_data)
+
+    for col in ws.columns:
+        max_length = 0
+        column_letter = col[0].column_letter  # Pega a letra da coluna (ex: 'A')
+
+        # Iterar por todas as células da coluna
+        for cell in col:
+            try:
+                # Verifica o comprimento do valor da célula como string
+                if len(str(cell.value)) > max_length:
+                    max_length = len(str(cell.value))
+            except:
+                pass
+
+        # Ajusta a largura da coluna para o comprimento máximo encontrado
+        # Adicionei + 2 para dar uma pequena margem
+        adjusted_width = (max_length + 2)
+        ws.column_dimensions[column_letter].width = adjusted_width
 
     wb.save(response)
     return response
