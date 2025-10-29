@@ -1,5 +1,7 @@
 import time
 
+import openpyxl
+from openpyxl.styles import Font
 # from django.contrib.auth.forms import UserCreationForm
 from django.http import HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -826,4 +828,61 @@ def exportar_pedidos_pdf(request):
         timezone.now().strftime('%Y%m%d_%H%M%S')
     )
 
+    return response
+
+
+@login_required
+def exportar_pedidos_xlsx(request):
+    """
+    Gera um arquivo .xlsx (Excel moderno) da lista de pedidos,
+    aplicando os mesmos filtros da ListView.
+    """
+
+    # 1. Reutiliza a lógica de filtragem da PedidoListView
+    list_view = PedidoListView()
+    list_view.request = request
+    queryset = list_view.get_queryset()
+
+    # 2. Prepara a resposta HTTP para Excel (.xlsx)
+    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    filename = f"lista_pedidos_{timezone.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    # 3. Cria o Workbook e seleciona a Planilha ativa
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = 'Pedidos'
+
+    # 4. Escreve o Cabeçalho da Planilha
+    columns = ['Nº Pedido', 'Data', 'Cliente', 'CPF Cliente', 'Vendedor', 'Valor Total (R$)']
+    ws.append(columns)
+
+    # Aplica negrito ao cabeçalho (opcional)
+    for cell in ws[1]:  # ws[1] pega a primeira linha
+        cell.font = Font(bold=True)
+
+    # Define formatação para colunas (opcional, mas melhora a visualização)
+    ws.column_dimensions['A'].width = 25  # Numero do Pedido
+    ws.column_dimensions['B'].width = 18  # Data
+    ws.column_dimensions['C'].width = 35  # Cliente
+    ws.column_dimensions['D'].width = 18  # CPF
+    ws.column_dimensions['E'].width = 25  # Vendedor
+    ws.column_dimensions['F'].number_format = 'R$ #,##0.00'  # Valor Total
+    ws.column_dimensions['F'].width = 18
+
+    # 5. Escreve os Dados dos Pedidos
+    for pedido in queryset:
+        # Cria uma lista com os dados da linha
+        row_data = [
+            pedido.numero,
+            pedido.data_hora.replace(tzinfo=None),  # openpyxl prefere datetime 'naive'
+            pedido.cliente.nome,
+            pedido.cliente.cpf,
+            pedido.vendedor.get_full_name() or pedido.vendedor.username,
+            pedido.valor  # openpyxl lida bem com Decimal para formato monetário
+        ]
+        ws.append(row_data)
+
+    # 6. Salva o Workbook na resposta HTTP
+    wb.save(response)
     return response

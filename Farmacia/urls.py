@@ -13,6 +13,7 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('pedidos/exportar_pdf/', views.exportar_pedidos_pdf, name='exportar_pedidos_pdf'),
+    path('pedidos/exportar_xlsx/', views.exportar_pedidos_xlsx, name='exportar_pedidos_xlsx'),
 
     #USER DATA
     path('recover/', views.recoverPwssd, name='recover'),

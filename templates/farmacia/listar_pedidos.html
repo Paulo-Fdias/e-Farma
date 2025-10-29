@@ -26,9 +26,15 @@
             {#Botão do export#}
             <a href="{% url 'exportar_pedidos_pdf' %}?{{ request.GET.urlencode }}"
                class="btn"
-               style="background-color: #17a2b8; color: white; text-decoration: none;"
+               style="background-color: #b81717; color: white; text-decoration: none;"
                target="_blank"> Exportar para PDF
             </a>
+            <a href="{% url 'exportar_pedidos_xlsx' %}?{{ request.GET.urlencode }}"
+               class="btn"
+               style="background-color: #28a745; color: white; text-decoration: none;"
+               target="_blank"> Exportar para xlsx
+            </a>
+            {# #}
         </div>
     </form>
 
