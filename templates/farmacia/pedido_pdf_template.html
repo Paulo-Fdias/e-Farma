@@ -1,9 +1,12 @@
+
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <title>Lista de Pedidos</title>
     <style>
+        @page { size: A4 landscape; margin: 1.5cm; } /* Tenta orientação paisagem e define margens */
         body { font-family: sans-serif; font-size: 10pt; }
         h1 { text-align: center; margin-bottom: 20px; }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
@@ -13,21 +16,25 @@
         .no-data { text-align: center; font-style: italic; color: #666; }
         .header-info { margin-bottom: 15px; font-size: 9pt; color: #333; }
         .text-right { text-align: right; }
+        .coluna-pedido {
+            width: 150px; /* Ou a largura que preferir, ex: 15% */
+            word-break: break-all; /* Quebra palavras longas se necessário */
+        }
     </style>
 </head>
 <body>
-    <h1>Relatório Pedidos</h1>
+    <h1>Relatório de Pedidos</h1>
 
     <div class="header-info">
         Data de Exportação: {{ data_exportacao|date:"d/m/Y H:i" }}<br>
-        <strong>Filtros Aplicados:</strong>
-        {% if filtros_aplicados %}
-            {% for key, value in filtros_aplicados.items %}
-                {% if value %}{{ key }}: {{ value }}; {% endif %}
-            {% endfor %}
-        {% else %}
-            Nenhum filtro aplicado.
-        {% endif %}
+{#        <strong>Filtros Aplicados:</strong>#}
+{#        {% if filtros_aplicados %}#}
+{#            {% for key, value in filtros_aplicados.items %}#}
+{#                {% if value %}{{ key }}: {{ value }}; {% endif %}#}
+{#            {% endfor %}#}
+{#        {% else %}#}
+{#            Nenhum filtro aplicado.#}
+{#        {% endif %}#}
     </div>
 
     <table>
@@ -36,9 +43,11 @@
                 <th>Cliente</th>
                 <th>CPF</th>
                 <th>Medicamento</th>
-                <th>Dosagem</th>
-                <th class="text-center">Qtd. Total</th>
-                <th class="text-right">Valor Total (R$)</th>
+                <th>vendedor</th>
+                <th>Data do pedido</th>
+                <th class="coluna-pedido">Nº do pedido</th>
+                <th>Quantidade</th>
+                <th>Valor Total (R$)</th>
             </tr>
         </thead>
         <tbody>
@@ -46,10 +55,14 @@
             <tr>
                 <td>{{ item.cliente_nome }}</td>
                 <td>{{ item.cliente_cpf }}</td>
-{#                <td>{{ item.medicamento.nome }}</td>#}
+                <td>{{ item.medicamento_nome }}</td>
+                <td>{{ item.vendedor_nome }}</td>
+                <td>{{ item.data_pedido }}</td>
+                <td class="coluna-pedido">{{ item.numero_pedido}}</td>
 {#                <td>{{ item.medicamento.dosagem|default:'-' }}</td>#}
-                <td class="text-center">{{ item.quantidade_total }}</td>
-                <td class="text-right">R$ {{ item.valor_total|floatformat:2 }}</td>
+
+                <td class="text-center">{{ item.quantidade}}</td>
+                <td>R$ {{ item.valor_total|floatformat:2 }}</td>
             </tr>
             {% empty %}
             <tr>
@@ -61,9 +74,9 @@
         {% if itens_relatorio %}
         <tfoot>
              <tr class="total-row">
-                 <td colspan="4" class="text-right">Total Geral:</td>
-                 <td class="text-center">{{ resumo.quantidade_geral }}</td>
-                 <td class="text-right">R$ {{ resumo.valor_geral|floatformat:2 }}</td>
+                 <td colspan="6" class="text-right">Total Geral:</td>
+                 <td class="text-center">Qnt. Medicamentos {{ resumo.quantidade_total_medicamentos}}</td>
+                 <td class="text-right">R$ {{ resumo.valor_total|floatformat:2 }}</td>
              </tr>
              </tfoot>
         {% endif %}
