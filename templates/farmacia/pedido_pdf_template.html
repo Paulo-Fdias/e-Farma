@@ -16,43 +16,54 @@
     </style>
 </head>
 <body>
-    <h1>Relatório de Pedidos</h1>
+    <h1>Relatório Pedidos</h1>
+
     <div class="header-info">
         Data de Exportação: {{ data_exportacao|date:"d/m/Y H:i" }}<br>
-        {% if filtros.data_inicio %}Filtrado de: {{ filtros.data_inicio }}{% endif %}
-        {% if filtros.data_fim %} até: {{ filtros.data_fim }}{% endif %}
+        <strong>Filtros Aplicados:</strong>
+        {% if filtros_aplicados %}
+            {% for key, value in filtros_aplicados.items %}
+                {% if value %}{{ key }}: {{ value }}; {% endif %}
+            {% endfor %}
+        {% else %}
+            Nenhum filtro aplicado.
+        {% endif %}
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>Nº Pedido</th>
-                <th>Data</th>
                 <th>Cliente</th>
-                <th>Vendedor</th>
-                <th class="text-right">Valor Total</th>
+                <th>CPF</th>
+                <th>Medicamento</th>
+                <th>Dosagem</th>
+                <th class="text-center">Qtd. Total</th>
+                <th class="text-right">Valor Total (R$)</th>
             </tr>
         </thead>
         <tbody>
-            {% for pedido in pedidos %}
+            {% for item in itens_relatorio %}
             <tr>
-                <td>{{ pedido.numero }}</td>
-                <td>{{ pedido.data_hora|date:"d/m/Y H:i" }}</td>
-                <td>{{ pedido.cliente.nome }}</td>
-                <td>{{ pedido.vendedor.first_name }}</td>
-                <td class="text-right">R$ {{ pedido.valor|floatformat:2 }}</td>
+                <td>{{ item.cliente_nome }}</td>
+                <td>{{ item.cliente_cpf }}</td>
+{#                <td>{{ item.medicamento.nome }}</td>#}
+{#                <td>{{ item.medicamento.dosagem|default:'-' }}</td>#}
+                <td class="text-center">{{ item.quantidade_total }}</td>
+                <td class="text-right">R$ {{ item.valor_total|floatformat:2 }}</td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" class="no-data">Nenhum pedido encontrado para os filtros selecionados.</td>
+                <td colspan="6" class="no-data">Nenhum dado encontrado para os filtros selecionados.</td>
             </tr>
             {% endfor %}
         </tbody>
-        {% if pedidos %}
+
+        {% if itens_relatorio %}
         <tfoot>
              <tr class="total-row">
-                 <td colspan="4" class="text-right">Total de Pedidos Listados:</td>
-                 <td class="text-right">{{ pedidos|length }}</td>
+                 <td colspan="4" class="text-right">Total Geral:</td>
+                 <td class="text-center">{{ resumo.quantidade_geral }}</td>
+                 <td class="text-right">R$ {{ resumo.valor_geral|floatformat:2 }}</td>
              </tr>
              </tfoot>
         {% endif %}

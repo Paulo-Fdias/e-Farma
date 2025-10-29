@@ -268,8 +268,8 @@ def criar_pedido(request):
                     novo_pedido = pedido_form.save(commit=False)
 
                     # Gera um número único para o pedido
-                    timestamp = timezone.now().strftime('%Y%m%d-%H%M%S')
-                    aleatorio = random.randint(1000, 9999)
+                    timestamp = timezone.now().strftime('%Y%m%d-%H%M')
+                    aleatorio = random.randint(0000, 9999)
                     novo_pedido.numero = f'{timestamp}-{aleatorio}'
 
                     # Associa o usuário logado como o vendedor
@@ -369,6 +369,8 @@ def criar_pedido(request):
         'titulo_pagina': 'Criar Novo Pedido'
     }
     return render(request, 'farmacia/pedido_form.html', contexto)
+
+
 # FILTROS AVANÇADOS DE MEDICAMENTOS
 
 class MedicamentoFiltroView(LoginRequiredMixin, ListView):
@@ -726,209 +728,215 @@ def relatorio_cliente_medicamento(request):
     else:  # 'html'
         return render_relatorio_html(request, itens_relatorio, resumo, filtros)
 
-#################
+
+####################################################################
+####################################################################
+####################################################################
+####################################################################
+
+
 
 ## as views abaixo foram movidas para o utils para organizar melhor o codigo. Mantenha-as comentada. É teste pode dar ERRO
 # RELATÓRIO CLIENTE-MEDICAMENTO
-from .services import RelatorioServiceFactory, criar_filtros_pela_requisicao
-# #
-class RelatorioClienteMedicamentoView(LoginRequiredMixin, TemplateView):
-    """
-    View para exibir relatório de clientes e medicamentos.
-    Implementação seguindo principios SOLID - usa serviço dedicado para lógica de negócio.
-    """
-    template_name = 'farmacia/relatorio_cliente_medicamento.html'
-
-    def get_context_data(self, **kwargs):
-        """Monta contexto com dados do relatório e filtros"""
-        from .services import RelatorioServiceFactory, FiltroRelatorio
-
-        context = super().get_context_data(**kwargs)
-
-        # Criar filtros a partir dos parâmetros da URL
-        filtros = criar_filtros_pela_requisicao(self.request.GET)
-
-        # Usar o serviço para gerar o relatório
-        servico_relatorio = RelatorioServiceFactory.criar_servico_cliente_medicamento()
-        itens_relatorio = servico_relatorio.gerar_relatorio_cliente_medicamento(filtros)
-        resumo = servico_relatorio.obter_resumo_relatorio(itens_relatorio)
-
-        # Adicionar dados ao contexto
-        context.update({
-            'itens_relatorio': itens_relatorio,
-            'resumo': resumo,
-            'filtros': self._criar_contexto_filtros(filtros),
-            'clientes': Cliente.objects.all().order_by('nome'),
-            'medicamentos': Medicamento.objects.all().order_by('nome'),
-            'vendedores': User.objects.filter(is_active=True).order_by('username'),
-        })
-
-        return context
-
-    # MOVIDO #
-    # def _criar_filtros_da_requisicao(self):
-    #     """Cria objeto FiltroRelatorio a partir dos parâmetros GET"""
-    #     from .services import FiltroRelatorio
-    #
-    #     # Obter parâmetros da URL
-    #     data_inicio = self.request.GET.get('data_inicio')
-    #     data_fim = self.request.GET.get('data_fim')
-    #     cliente_id = self.request.GET.get('cliente_id')
-    #     medicamento_id = self.request.GET.get('medicamento_id')
-    #     vendedor_id = self.request.GET.get('vendedor_id')
-    #     valor_minimo = self.request.GET.get('valor_minimo')
-    #     valor_maximo = self.request.GET.get('valor_maximo')
-    #
-    #     # Converter e validar dados
-    #     print("Chegou aqui antes de chamar o serviço de filtro")
-    #     filtros = FiltroRelatorio()
-    #
-    #     if data_inicio:
-    #         try:
-    #             from datetime import datetime
-    #             filtros.data_inicio = datetime.strptime(data_inicio, '%Y-%m-%d').date()
-    #         except ValueError:
-    #             pass
-    #
-    #     if data_fim:
-    #         try:
-    #             from datetime import datetime
-    #             filtros.data_fim = datetime.strptime(data_fim, '%Y-%m-%d').date()
-    #         except ValueError:
-    #             pass
-    #
-    #     if cliente_id:
-    #         try:
-    #             filtros.cliente_id = int(cliente_id)
-    #         except ValueError:
-    #             pass
-    #
-    #     if medicamento_id:
-    #         try:
-    #             filtros.medicamento_id = int(medicamento_id)
-    #         except ValueError:
-    #             pass
-    #
-    #     if vendedor_id:
-    #         try:
-    #             filtros.vendedor_id = int(vendedor_id)
-    #         except ValueError:
-    #             pass
-    #
-    #     if valor_minimo:
-    #         try:
-    #             filtros.valor_minimo = float(valor_minimo)
-    #         except ValueError:
-    #             pass
-    #
-    #     if valor_maximo:
-    #         try:
-    #             filtros.valor_maximo = float(valor_maximo)
-    #         except ValueError:
-    #             pass
-    #
-    #     return filtros
-    # #
-    def _criar_contexto_filtros(self, filtros):
-        """Cria dicionário com valores dos filtros para o template"""
-        from .services import FiltroRelatorio
-
-        return {
-            'data_inicio': filtros.data_inicio.strftime('%Y-%m-%d') if filtros.data_inicio else '',
-            'data_fim': filtros.data_fim.strftime('%Y-%m-%d') if filtros.data_fim else '',
-            'cliente_id': str(filtros.cliente_id) if filtros.cliente_id else '',
-            'medicamento_id': str(filtros.medicamento_id) if filtros.medicamento_id else '',
-            'vendedor_id': str(filtros.vendedor_id) if filtros.vendedor_id else '',
-            'valor_minimo': str(filtros.valor_minimo) if filtros.valor_minimo else '',
-            'valor_maximo': str(filtros.valor_maximo) if filtros.valor_maximo else '',
-        }
-
-#Utilitários
-def exportar_pedidos_pdf(request):
-    """
-    Gera um PDF da lista de pedidos usando xhtml2pdf,
-    aplicando os mesmos filtros da ListView.
-    """
-    # 1. Reutiliza a lógica de filtragem da PedidoListView
-    list_view = PedidoListView()
-    list_view.request = request
-    queryset = list_view.get_queryset()
-
-    # 2. Prepara o contexto para o template do PDF
-    context = {
-        'pedidos': queryset,
-        'filtros': request.GET.dict(),
-        'data_exportacao': timezone.now()
-    }
-
-    # 3. Gera o PDF usando a nova função auxiliar
-    pdf_bytes = render_to_pdf('farmacia/pedido_pdf_template.html', context)
-
-    # 4. Verifica se o PDF foi gerado com sucesso
-    if pdf_bytes is None:
-        return HttpResponse("Erro ao gerar o PDF.", status=500)
-
-    # 5. Cria a resposta HTTP com o conteúdo do PDF (esta parte é igual)
-    response = HttpResponse(pdf_bytes, content_type='application/pdf')
-    response['Content-Disposition'] = 'attachment; filename="lista_pedidos_{}.pdf"'.format(
-        timezone.now().strftime('%Y%m%d_%H%M%S')
-    )
-
-    return response
-
-
-@login_required
-def exportar_pedidos_xlsx(request):
-    """
-    Gera um arquivo .xlsx (Excel moderno) da lista de pedidos,
-    aplicando os mesmos filtros da ListView.
-    """
-
-    # 1. Reutiliza a lógica de filtragem da PedidoListView
-    list_view = PedidoListView()
-    list_view.request = request
-    queryset = list_view.get_queryset()
-
-    # 2. Prepara a resposta HTTP para Excel (.xlsx)
-    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-    filename = f"lista_pedidos_{timezone.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
-
-    # 3. Cria o Workbook e seleciona a Planilha ativa
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = 'Pedidos'
-
-    # 4. Escreve o Cabeçalho da Planilha
-    columns = ['Nº Pedido', 'Data', 'Cliente', 'CPF Cliente', 'Vendedor', 'Valor Total (R$)']
-    ws.append(columns)
-
-    # Aplica negrito ao cabeçalho (opcional)
-    for cell in ws[1]:  # ws[1] pega a primeira linha
-        cell.font = Font(bold=True)
-
-    # Define formatação para colunas (opcional, mas melhora a visualização)
-    ws.column_dimensions['A'].width = 25  # Numero do Pedido
-    ws.column_dimensions['B'].width = 18  # Data
-    ws.column_dimensions['C'].width = 35  # Cliente
-    ws.column_dimensions['D'].width = 18  # CPF
-    ws.column_dimensions['E'].width = 25  # Vendedor
-    ws.column_dimensions['F'].number_format = 'R$ #,##0.00'  # Valor Total
-    ws.column_dimensions['F'].width = 18
-
-    # 5. Escreve os Dados dos Pedidos
-    for pedido in queryset:
-        # Cria uma lista com os dados da linha
-        row_data = [
-            pedido.numero,
-            pedido.data_hora.replace(tzinfo=None),  # openpyxl prefere datetime 'naive'
-            pedido.cliente.nome,
-            pedido.cliente.cpf,
-            pedido.vendedor.get_full_name() or pedido.vendedor.username,
-            pedido.valor  # openpyxl lida bem com Decimal para formato monetário
-        ]
-        ws.append(row_data)
-
-    # 6. Salva o Workbook na resposta HTTP
-    wb.save(response)
-    return response
+# from .services import RelatorioServiceFactory, criar_filtros_pela_requisicao
+# # #
+# class RelatorioClienteMedicamentoView(LoginRequiredMixin, TemplateView):
+#     """
+#     View para exibir relatório de clientes e medicamentos.
+#     Implementação seguindo principios SOLID - usa serviço dedicado para lógica de negócio.
+#     """
+#     template_name = 'farmacia/relatorio_cliente_medicamento.html'
+#
+#     def get_context_data(self, **kwargs):
+#         """Monta contexto com dados do relatório e filtros"""
+#         from .services import RelatorioServiceFactory, FiltroRelatorio
+#
+#         context = super().get_context_data(**kwargs)
+#
+#         # Criar filtros a partir dos parâmetros da URL
+#         filtros = criar_filtros_pela_requisicao(self.request.GET)
+#
+#         # Usar o serviço para gerar o relatório
+#         servico_relatorio = RelatorioServiceFactory.criar_servico_cliente_medicamento()
+#         itens_relatorio = servico_relatorio.gerar_relatorio_cliente_medicamento(filtros)
+#         resumo = servico_relatorio.obter_resumo_relatorio(itens_relatorio)
+#
+#         # Adicionar dados ao contexto
+#         context.update({
+#             'itens_relatorio': itens_relatorio,
+#             'resumo': resumo,
+#             'filtros': self._criar_contexto_filtros(filtros),
+#             'clientes': Cliente.objects.all().order_by('nome'),
+#             'medicamentos': Medicamento.objects.all().order_by('nome'),
+#             'vendedores': User.objects.filter(is_active=True).order_by('username'),
+#         })
+#
+#         return context
+#
+#     # MOVIDO #
+#     # def _criar_filtros_da_requisicao(self):
+#     #     """Cria objeto FiltroRelatorio a partir dos parâmetros GET"""
+#     #     from .services import FiltroRelatorio
+#     #
+#     #     # Obter parâmetros da URL
+#     #     data_inicio = self.request.GET.get('data_inicio')
+#     #     data_fim = self.request.GET.get('data_fim')
+#     #     cliente_id = self.request.GET.get('cliente_id')
+#     #     medicamento_id = self.request.GET.get('medicamento_id')
+#     #     vendedor_id = self.request.GET.get('vendedor_id')
+#     #     valor_minimo = self.request.GET.get('valor_minimo')
+#     #     valor_maximo = self.request.GET.get('valor_maximo')
+#     #
+#     #     # Converter e validar dados
+#     #     print("Chegou aqui antes de chamar o serviço de filtro")
+#     #     filtros = FiltroRelatorio()
+#     #
+#     #     if data_inicio:
+#     #         try:
+#     #             from datetime import datetime
+#     #             filtros.data_inicio = datetime.strptime(data_inicio, '%Y-%m-%d').date()
+#     #         except ValueError:
+#     #             pass
+#     #
+#     #     if data_fim:
+#     #         try:
+#     #             from datetime import datetime
+#     #             filtros.data_fim = datetime.strptime(data_fim, '%Y-%m-%d').date()
+#     #         except ValueError:
+#     #             pass
+#     #
+#     #     if cliente_id:
+#     #         try:
+#     #             filtros.cliente_id = int(cliente_id)
+#     #         except ValueError:
+#     #             pass
+#     #
+#     #     if medicamento_id:
+#     #         try:
+#     #             filtros.medicamento_id = int(medicamento_id)
+#     #         except ValueError:
+#     #             pass
+#     #
+#     #     if vendedor_id:
+#     #         try:
+#     #             filtros.vendedor_id = int(vendedor_id)
+#     #         except ValueError:
+#     #             pass
+#     #
+#     #     if valor_minimo:
+#     #         try:
+#     #             filtros.valor_minimo = float(valor_minimo)
+#     #         except ValueError:
+#     #             pass
+#     #
+#     #     if valor_maximo:
+#     #         try:
+#     #             filtros.valor_maximo = float(valor_maximo)
+#     #         except ValueError:
+#     #             pass
+#     #
+#     #     return filtros
+#     # #
+#     def _criar_contexto_filtros(self, filtros):
+#         """Cria dicionário com valores dos filtros para o template"""
+#         from .services import FiltroRelatorio
+#
+#         return {
+#             'data_inicio': filtros.data_inicio.strftime('%Y-%m-%d') if filtros.data_inicio else '',
+#             'data_fim': filtros.data_fim.strftime('%Y-%m-%d') if filtros.data_fim else '',
+#             'cliente_id': str(filtros.cliente_id) if filtros.cliente_id else '',
+#             'medicamento_id': str(filtros.medicamento_id) if filtros.medicamento_id else '',
+#             'vendedor_id': str(filtros.vendedor_id) if filtros.vendedor_id else '',
+#             'valor_minimo': str(filtros.valor_minimo) if filtros.valor_minimo else '',
+#             'valor_maximo': str(filtros.valor_maximo) if filtros.valor_maximo else '',
+#         }
+#
+# #Utilitários
+# def exportar_pedidos_pdf(request):
+#     """
+#     Gera um PDF da lista de pedidos usando xhtml2pdf,
+#     aplicando os mesmos filtros da ListView.
+#     """
+#     # 1. Reutiliza a lógica de filtragem da PedidoListView
+#     list_view = PedidoListView()
+#     list_view.request = request
+#     queryset = list_view.get_queryset()
+#
+#     # 2. Prepara o contexto para o template do PDF
+#     context = {
+#         'pedidos': queryset,
+#         'filtros': request.GET.dict(),
+#         'data_exportacao': timezone.now()
+#     }
+#
+#     # 3. Gera o PDF usando a nova função auxiliar
+#     pdf_bytes = render_to_pdf('farmacia/pedido_pdf_template.html', context)
+#
+#     # 4. Verifica se o PDF foi gerado com sucesso
+#     if pdf_bytes is None:
+#         return HttpResponse("Erro ao gerar o PDF.", status=500)
+#
+#     # 5. Cria a resposta HTTP com o conteúdo do PDF (esta parte é igual)
+#     response = HttpResponse(pdf_bytes, content_type='application/pdf')
+#     response['Content-Disposition'] = 'attachment; filename="lista_pedidos_{}.pdf"'.format(
+#         timezone.now().strftime('%Y%m%d_%H%M%S')
+#     )
+#
+#     return response
+#
+#
+# @login_required
+# def exportar_pedidos_xlsx(request):
+#     """
+#     Gera um arquivo .xlsx (Excel moderno) da lista de pedidos,
+#     aplicando os mesmos filtros da ListView.
+#     """
+#
+#     # 1. Reutiliza a lógica de filtragem da PedidoListView
+#     list_view = PedidoListView()
+#     list_view.request = request
+#     queryset = list_view.get_queryset()
+#
+#     # 2. Prepara a resposta HTTP para Excel (.xlsx)
+#     response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+#     filename = f"lista_pedidos_{timezone.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
+#     response['Content-Disposition'] = f'attachment; filename="{filename}"'
+#
+#     # 3. Cria o Workbook e seleciona a Planilha ativa
+#     wb = openpyxl.Workbook()
+#     ws = wb.active
+#     ws.title = 'Pedidos'
+#
+#     # 4. Escreve o Cabeçalho da Planilha
+#     columns = ['Nº Pedido', 'Data', 'Cliente', 'CPF Cliente', 'Vendedor', 'Valor Total (R$)']
+#     ws.append(columns)
+#
+#     # Aplica negrito ao cabeçalho (opcional)
+#     for cell in ws[1]:  # ws[1] pega a primeira linha
+#         cell.font = Font(bold=True)
+#
+#     # Define formatação para colunas (opcional, mas melhora a visualização)
+#     ws.column_dimensions['A'].width = 25  # Numero do Pedido
+#     ws.column_dimensions['B'].width = 18  # Data
+#     ws.column_dimensions['C'].width = 35  # Cliente
+#     ws.column_dimensions['D'].width = 18  # CPF
+#     ws.column_dimensions['E'].width = 25  # Vendedor
+#     ws.column_dimensions['F'].number_format = 'R$ #,##0.00'  # Valor Total
+#     ws.column_dimensions['F'].width = 18
+#
+#     # 5. Escreve os Dados dos Pedidos
+#     for pedido in queryset:
+#         # Cria uma lista com os dados da linha
+#         row_data = [
+#             pedido.numero,
+#             pedido.data_hora.replace(tzinfo=None),  # openpyxl prefere datetime 'naive'
+#             pedido.cliente.nome,
+#             pedido.cliente.cpf,
+#             pedido.vendedor.get_full_name() or pedido.vendedor.username,
+#             pedido.valor  # openpyxl lida bem com Decimal para formato monetário
+#         ]
+#         ws.append(row_data)
+#
+#     # 6. Salva o Workbook na resposta HTTP
+#     wb.save(response)
+#     return response
