@@ -12,6 +12,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='farmacia/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('pedidos/exportar_pdf/', views.exportar_pedidos_pdf, name='exportar_pedidos_pdf'),
 
     #USER DATA
     path('recover/', views.recoverPwssd, name='recover'),

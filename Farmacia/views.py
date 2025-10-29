@@ -1,6 +1,7 @@
 import time
 
 # from django.contrib.auth.forms import UserCreationForm
+from django.http import HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from usersApp.forms import CustomUserCreationForm
@@ -17,6 +18,7 @@ from .forms import MedicamentoForm, ClienteForm, PedidoForm, ItemPedidoFormSet
 from django.db.models import Q, Sum, Count, Avg
 from decimal import Decimal
 from django.contrib.auth import get_user_model
+from .utils import render_to_pdf
 
 User = get_user_model()
 
@@ -792,3 +794,36 @@ class RelatorioClienteMedicamentoView(LoginRequiredMixin, TemplateView):
             'valor_minimo': str(filtros.valor_minimo) if filtros.valor_minimo else '',
             'valor_maximo': str(filtros.valor_maximo) if filtros.valor_maximo else '',
         }
+
+#Utilitários
+def exportar_pedidos_pdf(request):
+    """
+    Gera um PDF da lista de pedidos usando xhtml2pdf,
+    aplicando os mesmos filtros da ListView.
+    """
+    # 1. Reutiliza a lógica de filtragem da PedidoListView
+    list_view = PedidoListView()
+    list_view.request = request
+    queryset = list_view.get_queryset()
+
+    # 2. Prepara o contexto para o template do PDF
+    context = {
+        'pedidos': queryset,
+        'filtros': request.GET.dict(),
+        'data_exportacao': timezone.now()
+    }
+
+    # 3. Gera o PDF usando a nova função auxiliar
+    pdf_bytes = render_to_pdf('farmacia/pedido_pdf_template.html', context)
+
+    # 4. Verifica se o PDF foi gerado com sucesso
+    if pdf_bytes is None:
+        return HttpResponse("Erro ao gerar o PDF.", status=500)
+
+    # 5. Cria a resposta HTTP com o conteúdo do PDF (esta parte é igual)
+    response = HttpResponse(pdf_bytes, content_type='application/pdf')
+    response['Content-Disposition'] = 'attachment; filename="lista_pedidos_{}.pdf"'.format(
+        timezone.now().strftime('%Y%m%d_%H%M%S')
+    )
+
+    return response

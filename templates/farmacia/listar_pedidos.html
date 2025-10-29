@@ -23,6 +23,12 @@
                 <input type="date" name="data_fim" value="{{ request.GET.data_fim }}" id="id_data_fim" class="form-control">
             </div>
             <button type="submit" class="btn">Filtrar</button>
+            {#Botão do export#}
+            <a href="{% url 'exportar_pedidos_pdf' %}?{{ request.GET.urlencode }}"
+               class="btn"
+               style="background-color: #17a2b8; color: white; text-decoration: none;"
+               target="_blank"> Exportar para PDF
+            </a>
         </div>
     </form>
 

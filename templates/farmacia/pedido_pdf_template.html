@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Pedidos</title>
+    <style>
+        body { font-family: sans-serif; font-size: 10pt; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .total-row td { font-weight: bold; }
+        .no-data { text-align: center; font-style: italic; color: #666; }
+        .header-info { margin-bottom: 15px; font-size: 9pt; color: #333; }
+        .text-right { text-align: right; }
+    </style>
+</head>
+<body>
+    <h1>Relatório de Pedidos</h1>
+    <div class="header-info">
+        Data de Exportação: {{ data_exportacao|date:"d/m/Y H:i" }}<br>
+        {% if filtros.data_inicio %}Filtrado de: {{ filtros.data_inicio }}{% endif %}
+        {% if filtros.data_fim %} até: {{ filtros.data_fim }}{% endif %}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nº Pedido</th>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Vendedor</th>
+                <th class="text-right">Valor Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in pedidos %}
+            <tr>
+                <td>{{ pedido.numero }}</td>
+                <td>{{ pedido.data_hora|date:"d/m/Y H:i" }}</td>
+                <td>{{ pedido.cliente.nome }}</td>
+                <td>{{ pedido.vendedor.first_name }}</td>
+                <td class="text-right">R$ {{ pedido.valor|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="no-data">Nenhum pedido encontrado para os filtros selecionados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        {% if pedidos %}
+        <tfoot>
+             <tr class="total-row">
+                 <td colspan="4" class="text-right">Total de Pedidos Listados:</td>
+                 <td class="text-right">{{ pedidos|length }}</td>
+             </tr>
+             </tfoot>
+        {% endif %}
+    </table>
+
+</body>
+</html>
