@@ -34,8 +34,14 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
+    #Configuração da maquina virtual para a função de gerar PDF
+    - name: Instalar Dependências do xhtml2pdf (CAIRO)
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libcairo2-dev pkg-config
+
     # Passo 3: Instala as dependências do projeto
-    - name: Instalar Dependências
+    - name: Instalar Dependências (requirements.txt)
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
