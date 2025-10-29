@@ -735,6 +735,7 @@ class RelatorioClienteMedicamentoView(LoginRequiredMixin, TemplateView):
         valor_maximo = self.request.GET.get('valor_maximo')
 
         # Converter e validar dados
+        print("Chegou aqui antes de chamar o serviço de filtro")
         filtros = FiltroRelatorio()
 
         if data_inicio:

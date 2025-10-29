@@ -52,7 +52,7 @@ class ItemRelatorio:
     data_pedido: datetime
     numero_pedido: str
     vendedor_nome: str
-    receita_numero: Optional[str] = None
+    # receita_numero: Optional[str] = None
 
 
 class IRelatorioService(ABC):
@@ -82,7 +82,7 @@ class RelatorioQueryBuilder:
         self.base_query = ItemPedido.objects.select_related(
             'pedido__cliente',
             'pedido__vendedor', 
-            'pedido__receita',
+            # 'pedido__receita',
             'medicamento',
             'medicamento__tipo_venda'
         )
@@ -137,7 +137,7 @@ class RelatorioDataMapper:
             data_pedido=item_pedido.pedido.data_hora,
             numero_pedido=item_pedido.pedido.numero,
             vendedor_nome=item_pedido.pedido.vendedor.first_name or item_pedido.pedido.vendedor.username,
-            receita_numero=item_pedido.pedido.receita.numero_receita if item_pedido.pedido.receita else None
+            # receita_numero=item_pedido.pedido.receita.numero_receita if item_pedido.pedido.receita else None
         )
 
 
