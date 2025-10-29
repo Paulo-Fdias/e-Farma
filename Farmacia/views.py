@@ -508,6 +508,8 @@ class MedicamentoFiltroView(LoginRequiredMixin, ListView):
 
 
 # FILTROS AVANÇADOS DE PEDIDOS
+##TEMOS 2???????
+
 
 class PedidoFiltroView(LoginRequiredMixin, ListView):
     """
@@ -686,8 +688,50 @@ class PedidoFiltroView(LoginRequiredMixin, ListView):
 
         return context
 
-# RELATÓRIO CLIENTE-MEDICAMENTO
+# VIEW CENTRAL PARA RELATORIO E EXPORTAR DADOS
+from .services import RelatorioServiceFactory, criar_filtros_pela_requisicao
+from .utils import render_relatorio_html, render_relatorio_pdf, render_relatorio_xlsx
 
+@login_required
+def relatorio_cliente_medicamento(request):
+    """
+    View única que busca os dados do relatório e decide o formato de saída
+    (HTML, PDF, ou XLSX) baseado no parâmetro GET 'format'.
+    """
+    #SERVIÇO DO RELATORIO
+    # 1. LÓGICA DE DADOS (Executada uma única vez)
+    try:
+        # Busca os filtros da URL
+        filtros = criar_filtros_pela_requisicao(request.GET)
+
+        # Chama o serviço para buscar os dados
+        servico = RelatorioServiceFactory.criar_servico_cliente_medicamento()
+        itens_relatorio = servico.gerar_relatorio_cliente_medicamento(filtros)
+        resumo = servico.obter_resumo_relatorio(itens_relatorio)
+
+    except Exception as e:
+        messages.error(request, f"Erro ao gerar dados do relatório: {e}")
+        return redirect('dashboard')  # Volta para o dashboard em caso de erro
+    ##
+
+    # resgata o formato solicitado pela pagina que chamou a FVIEW
+    output_format = request.GET.get('format', 'html')  # O padrão é 'html'
+
+    if output_format == 'pdf':
+        return render_relatorio_pdf(request, itens_relatorio, resumo, filtros)
+
+    elif output_format == 'xlsx':
+        return render_relatorio_xlsx(request, itens_relatorio, resumo, filtros)
+
+    else:  # 'html'
+        return render_relatorio_html(request, itens_relatorio, resumo, filtros)
+
+#################
+
+## as views abaixo foram movidas para o utils para organizar melhor o codigo. Mantenha-as comentada. É teste pode dar ERRO
+# RELATÓRIO CLIENTE-MEDICAMENTO
+from .services import RelatorioServiceFactory, criar_filtros_pela_requisicao
+# #
 class RelatorioClienteMedicamentoView(LoginRequiredMixin, TemplateView):
     """
     View para exibir relatório de clientes e medicamentos.
@@ -702,7 +746,7 @@ class RelatorioClienteMedicamentoView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
 
         # Criar filtros a partir dos parâmetros da URL
-        filtros = self._criar_filtros_da_requisicao()
+        filtros = criar_filtros_pela_requisicao(self.request.GET)
 
         # Usar o serviço para gerar o relatório
         servico_relatorio = RelatorioServiceFactory.criar_servico_cliente_medicamento()
@@ -721,69 +765,70 @@ class RelatorioClienteMedicamentoView(LoginRequiredMixin, TemplateView):
 
         return context
 
-    def _criar_filtros_da_requisicao(self):
-        """Cria objeto FiltroRelatorio a partir dos parâmetros GET"""
-        from .services import FiltroRelatorio
-
-        # Obter parâmetros da URL
-        data_inicio = self.request.GET.get('data_inicio')
-        data_fim = self.request.GET.get('data_fim')
-        cliente_id = self.request.GET.get('cliente_id')
-        medicamento_id = self.request.GET.get('medicamento_id')
-        vendedor_id = self.request.GET.get('vendedor_id')
-        valor_minimo = self.request.GET.get('valor_minimo')
-        valor_maximo = self.request.GET.get('valor_maximo')
-
-        # Converter e validar dados
-        print("Chegou aqui antes de chamar o serviço de filtro")
-        filtros = FiltroRelatorio()
-
-        if data_inicio:
-            try:
-                from datetime import datetime
-                filtros.data_inicio = datetime.strptime(data_inicio, '%Y-%m-%d').date()
-            except ValueError:
-                pass
-
-        if data_fim:
-            try:
-                from datetime import datetime
-                filtros.data_fim = datetime.strptime(data_fim, '%Y-%m-%d').date()
-            except ValueError:
-                pass
-
-        if cliente_id:
-            try:
-                filtros.cliente_id = int(cliente_id)
-            except ValueError:
-                pass
-
-        if medicamento_id:
-            try:
-                filtros.medicamento_id = int(medicamento_id)
-            except ValueError:
-                pass
-
-        if vendedor_id:
-            try:
-                filtros.vendedor_id = int(vendedor_id)
-            except ValueError:
-                pass
-
-        if valor_minimo:
-            try:
-                filtros.valor_minimo = float(valor_minimo)
-            except ValueError:
-                pass
-
-        if valor_maximo:
-            try:
-                filtros.valor_maximo = float(valor_maximo)
-            except ValueError:
-                pass
-
-        return filtros
-
+    # MOVIDO #
+    # def _criar_filtros_da_requisicao(self):
+    #     """Cria objeto FiltroRelatorio a partir dos parâmetros GET"""
+    #     from .services import FiltroRelatorio
+    #
+    #     # Obter parâmetros da URL
+    #     data_inicio = self.request.GET.get('data_inicio')
+    #     data_fim = self.request.GET.get('data_fim')
+    #     cliente_id = self.request.GET.get('cliente_id')
+    #     medicamento_id = self.request.GET.get('medicamento_id')
+    #     vendedor_id = self.request.GET.get('vendedor_id')
+    #     valor_minimo = self.request.GET.get('valor_minimo')
+    #     valor_maximo = self.request.GET.get('valor_maximo')
+    #
+    #     # Converter e validar dados
+    #     print("Chegou aqui antes de chamar o serviço de filtro")
+    #     filtros = FiltroRelatorio()
+    #
+    #     if data_inicio:
+    #         try:
+    #             from datetime import datetime
+    #             filtros.data_inicio = datetime.strptime(data_inicio, '%Y-%m-%d').date()
+    #         except ValueError:
+    #             pass
+    #
+    #     if data_fim:
+    #         try:
+    #             from datetime import datetime
+    #             filtros.data_fim = datetime.strptime(data_fim, '%Y-%m-%d').date()
+    #         except ValueError:
+    #             pass
+    #
+    #     if cliente_id:
+    #         try:
+    #             filtros.cliente_id = int(cliente_id)
+    #         except ValueError:
+    #             pass
+    #
+    #     if medicamento_id:
+    #         try:
+    #             filtros.medicamento_id = int(medicamento_id)
+    #         except ValueError:
+    #             pass
+    #
+    #     if vendedor_id:
+    #         try:
+    #             filtros.vendedor_id = int(vendedor_id)
+    #         except ValueError:
+    #             pass
+    #
+    #     if valor_minimo:
+    #         try:
+    #             filtros.valor_minimo = float(valor_minimo)
+    #         except ValueError:
+    #             pass
+    #
+    #     if valor_maximo:
+    #         try:
+    #             filtros.valor_maximo = float(valor_maximo)
+    #         except ValueError:
+    #             pass
+    #
+    #     return filtros
+    # #
     def _criar_contexto_filtros(self, filtros):
         """Cria dicionário com valores dos filtros para o template"""
         from .services import FiltroRelatorio

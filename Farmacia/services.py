@@ -16,6 +16,9 @@ from django.db.models import QuerySet
 from django.utils import timezone
 
 from .models import Cliente, Medicamento, Pedido, ItemPedido
+from datetime import datetime
+# from .models import FiltroRelatorio # iremos mover as tabelas temporarias para models
+
 
 
 @dataclass
@@ -31,6 +34,18 @@ class FiltroRelatorio:
     vendedor_id: Optional[int] = None
     valor_minimo: Optional[float] = None
     valor_maximo: Optional[float] = None
+
+    def to_dict_for_template(self):
+        # Cria dicionário com valores prontos para o template HTML.
+        return {
+            'data_inicio': self.data_inicio.strftime('%Y-%m-%d') if self.data_inicio else '',
+            'data_fim': self.data_fim.strftime('%Y-%m-%d') if self.data_fim else '',
+            'cliente_id': str(self.cliente_id) if self.cliente_id else '',
+            'medicamento_id': str(self.medicamento_id) if self.medicamento_id else '',
+            'vendedor_id': str(self.vendedor_id) if self.vendedor_id else '',
+            'valor_minimo': str(self.valor_minimo) if self.valor_minimo else '',
+            'valor_maximo': str(self.valor_maximo) if self.valor_maximo else '',
+        }
 
 
 @dataclass
@@ -225,3 +240,52 @@ class RelatorioServiceFactory:
     def criar_servico_cliente_medicamento() -> IRelatorioService:
         """Cria instância do serviço de relatório cliente-medicamento"""
         return RelatorioClienteMedicamentoService()
+
+
+def criar_filtros_pela_requisicao(request_get):
+    """Cria objeto FiltroRelatorio a partir dos parâmetros GET (dicionário request.GET)"""
+    filtros = FiltroRelatorio()
+
+    data_inicio = request_get.get('data_inicio')
+    if data_inicio:
+        try:
+            filtros.data_inicio = datetime.strptime(data_inicio, '%Y-%m-%d').date()
+        except ValueError: pass
+
+    data_fim = request_get.get('data_fim')
+    if data_fim:
+        try:
+            filtros.data_fim = datetime.strptime(data_fim, '%Y-%m-%d').date()
+        except ValueError: pass
+
+    cliente_id = request_get.get('cliente_id')
+    if cliente_id:
+        try:
+            filtros.cliente_id = int(cliente_id)
+        except ValueError: pass
+
+    medicamento_id = request_get.get('medicamento_id')
+    if medicamento_id:
+        try:
+            filtros.medicamento_id = int(medicamento_id)
+        except ValueError: pass
+
+    vendedor_id = request_get.get('vendedor_id')
+    if vendedor_id:
+        try:
+            filtros.vendedor_id = int(vendedor_id)
+        except ValueError: pass
+
+    valor_minimo = request_get.get('valor_minimo')
+    if valor_minimo:
+        try:
+            filtros.valor_minimo = float(valor_minimo)
+        except ValueError: pass
+
+    valor_maximo = request_get.get('valor_maximo')
+    if valor_maximo:
+        try:
+            filtros.valor_maximo = float(valor_maximo)
+        except ValueError: pass
+
+    return filtros

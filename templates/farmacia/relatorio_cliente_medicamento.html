@@ -18,6 +18,7 @@
     <!-- Formulário de Filtros -->
     <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #eee;">
         <h4 style="margin-bottom: 1rem; color: #495057;">Filtros do Relatório</h4>
+
         <form method="GET">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
                 <div>
@@ -84,6 +85,17 @@
                 <div style="display: flex; gap: 10px; align-items: end;">
                     <button type="submit" class="btn">Gerar Relatório</button>
                     <a href="{% url 'relatorio_cliente_medicamento' %}" class="btn" style="background-color: #6c757d; color: white;">Limpar Filtros</a>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <form method="get">
+                    <button type="submit" name="format" value="pdf" class="btn" style="background-color: #dc3545;">
+                        Exportar para PDF
+                    </button>
+                    <button type="submit" name="format" value="xlsx" class="btn" style="background-color: #28a745;">
+                        Exportar para XLSX
+                    </button>
+                    </form>
+
                 </div>
             </div>
         </form>

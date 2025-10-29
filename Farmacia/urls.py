@@ -12,8 +12,8 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='farmacia/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
-    path('pedidos/exportar_pdf/', views.exportar_pedidos_pdf, name='exportar_pedidos_pdf'),
-    path('pedidos/exportar_xlsx/', views.exportar_pedidos_xlsx, name='exportar_pedidos_xlsx'),
+    # path('pedidos/exportar_pdf/', views.exportar_pedidos_pdf, name='exportar_pedidos_pdf'),
+    # path('pedidos/exportar_xlsx/', views.exportar_pedidos_xlsx, name='exportar_pedidos_xlsx'),
 
     #USER DATA
     path('recover/', views.recoverPwssd, name='recover'),
@@ -39,7 +39,8 @@ urlpatterns = [
     path('pedidos/<str:pk>/', views.PedidoDetailView.as_view(), name='detalhe_pedido'),
 
     #RELATÓRIOS
-    path('relatorios/cliente-medicamento/', views.RelatorioClienteMedicamentoView.as_view(), name='relatorio_cliente_medicamento'),
+    # path('relatorios/cliente-medicamento/', views.RelatorioClienteMedicamentoView.as_view(), name='relatorio_cliente_medicamento'),
+    path('relatorios/cliente-medicamento/', views.relatorio_cliente_medicamento, name='relatorio_cliente_medicamento'),
 ]
 
 #Só terá efeito quando DEBUG=True em settings.py
