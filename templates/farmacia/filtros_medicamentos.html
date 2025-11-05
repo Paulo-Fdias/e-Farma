@@ -7,7 +7,19 @@
 
     <!-- Cabeçalho -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1rem;">
-        <h2>Filtros Avançados de Medicamentos</h2>
+        <div>
+            <h2>Filtros Avançados de Medicamentos</h2>
+            <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">
+                    📊 Total: {{ total_medicamentos }} medicamentos
+                </span>
+                {% if medicamentos_estoque_baixo > 0 %}
+                    <span style="background-color: #ffebee; color: #c62828; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem; font-weight: bold;">
+                        🚨 {{ medicamentos_estoque_baixo }} com estoque baixo
+                    </span>
+                {% endif %}
+            </div>
+        </div>
         <div style="display: flex; gap: 10px;">
             <a href="{% url 'listar_medicamentos' %}" class="btn" style="background-color: #6c757d; color: white;">Listagem Simples</a>
             <a href="{% url 'filtros_medicamentos' %}" class="btn btn-outline-secondary">Limpar Filtros</a>
@@ -32,12 +44,17 @@
                 <option value="quantidade_asc" {% if filtros.ordenacao == 'quantidade_asc' %}selected{% endif %}>Qtd ↑</option>
                 <option value="quantidade_desc" {% if filtros.ordenacao == 'quantidade_desc' %}selected{% endif %}>Qtd ↓</option>
             </select>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
             <input type="number" name="quantidade_min" value="{{ filtros.quantidade_min }}" placeholder="Qtd. Mín." class="form-control" style="flex: 1 1 100px;">
             <input type="number" name="quantidade_max" value="{{ filtros.quantidade_max }}" placeholder="Qtd. Máx." class="form-control" style="flex: 1 1 100px;">
             <input type="number" name="preco_min" value="{{ filtros.preco_min }}" placeholder="Preço Mín." step="0.01" class="form-control" style="flex: 1 1 100px;">
             <input type="number" name="preco_max" value="{{ filtros.preco_max }}" placeholder="Preço Máx." step="0.01" class="form-control" style="flex: 1 1 100px;">
-            <input type="checkbox" name="estoque_baixo" value="sim" {% if filtros.estoque_baixo == 'sim' %}checked{% endif %}> Estoque Baixo
-            <input type="number" name="limite_estoque" value="{{ filtros.limite_estoque }}" placeholder="Limite Estoque" class="form-control" style="flex: 1 1 100px;">
+            <input type="number" name="limite_estoque" value="{{ filtros.limite_estoque|default:'25' }}" placeholder="Limite Estoque" class="form-control" style="flex: 1 1 120px;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; background-color: #fff3cd; padding: 0.5rem; border-radius: 4px; border: 1px solid #ffeaa7;">
+               <!-- <input type="checkbox" name="estoque_baixo" id="estoque_baixo" value="sim" {% if filtros.estoque_baixo == 'sim' %}checked{% endif %}> 
+                <label for="estoque_baixo" style="color: #856404; font-weight: bold; margin: 0;">🚨 Estoque Baixo</label> -->
+            </div>
         </div>
         <div style="margin-top: 1rem;">
             <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i> Filtrar</button>
@@ -46,6 +63,12 @@
 
     <!-- Tabela de Medicamentos -->
     <div class="table-responsive">
+        {% if medicamentos %}
+        <p style="margin-bottom: 1rem; color: #6c757d;">
+            <strong>{{ medicamentos|length }} medicamento{{ medicamentos|length|pluralize }} encontrado{{ medicamentos|length|pluralize }}{% if filtros.estoque_baixo == 'sim' %} com estoque baixo{% endif %}</strong>
+        </p>
+        {% endif %}
+        
         <table style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="background-color: #f8f9fa;">
@@ -62,7 +85,16 @@
                     <tr style="border-bottom: 1px solid #f2f2f2;">
                         <td style="padding: 0.75rem;">{{ medicamento.nome }}</td>
                         <td style="padding: 0.75rem;">{{ medicamento.dosagem }}</td>
-                        <td style="padding: 0.75rem;">{{ medicamento.quantidade }}</td>
+                        <td style="padding: 0.75rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span>{{ medicamento.quantidade }}</span>
+                                {% if medicamento.quantidade < 25 %}
+                                    <span style="background-color: #dc3545; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; font-weight: bold;">
+                                        Estoque Baixo
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
                         <td style="padding: 0.75rem;">R$ {{ medicamento.preco|floatformat:2 }}</td>
                         <td style="padding: 0.75rem;">{{ medicamento.tipo_venda }}</td>
                         <td style="padding: 0.75rem;">
