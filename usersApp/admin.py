@@ -9,13 +9,14 @@ class CustomUserAdmin(UserAdmin):
     form = CustomUserChangeForm
     model = CustomUser
     # Campos a serem exibidos na lista de usuários no admin
-    list_display = ['username', 'email', 'first_name', 'last_name', 'cargo', 'is_staff']
+    list_display = ['username', 'email', 'first_name', 'last_name', 'perfil', 'is_staff']
+    list_filter = ['perfil', 'is_staff', 'is_active']
     # Campos que aparecerão no formulário de edição do admin
     fieldsets = UserAdmin.fieldsets + (
-        (None, {'fields': ('cargo', 'cpf')}),
+        (None, {'fields': ('perfil', 'cpf')}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        (None, {'fields': ('cargo', 'cpf')}),
+        (None, {'fields': ('perfil', 'cpf')}),
     )
 
 admin.site.register(CustomUser, CustomUserAdmin)

@@ -17,7 +17,69 @@
 <body>
     <header>
         <h1>SysFarma</h1>
+        {% if user.is_authenticated %}
+        <div style="position: absolute; top: 1rem; right: 2rem; display: flex; align-items: center; gap: 1rem;">
+            <span style="color: #6c757d; font-size: 0.9rem;">
+                <i class="fas fa-user"></i> {{ user.get_full_name|default:user.username }}
+                <span style="background: {% if user.is_gerente %}#28a745{% else %}#17a2b8{% endif %}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; margin-left: 5px;">
+                    {{ user.get_perfil_display }}
+                </span>
+            </span>
+            <a href="{% url 'logout' %}" style="color: #dc3545; text-decoration: none; font-size: 0.9rem;">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </a>
+        </div>
+        {% endif %}
     </header>
+
+    {% if messages %}
+    <div style="background: #fff; padding: 1rem 2rem; border-bottom: 1px solid #dee2e6;">
+        {% for message in messages %}
+        <div style="background: {% if message.tags == 'error' %}#f8d7da; color: #721c24; border: 1px solid #f5c6cb{% elif message.tags == 'success' %}#d4edda; color: #155724; border: 1px solid #c3e6cb{% elif message.tags == 'warning' %}#fff3cd; color: #856404; border: 1px solid #ffeaa7{% else %}#d1ecf1; color: #0c5460; border: 1px solid #bee5eb{% endif %}; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+            <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% elif message.tags == 'success' %}check-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <!-- Menu de navegação para usuários logados -->
+    <nav style="background: #343a40; padding: 0.5rem 2rem;">
+        <div style="display: flex; gap: 2rem; align-items: center;">
+            <a href="{% url 'dashboard' %}" style="color: #f8f9fa; text-decoration: none; padding: 0.5rem 0;">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{% url 'listar_medicamentos' %}" style="color: #f8f9fa; text-decoration: none; padding: 0.5rem 0;">
+                <i class="fas fa-pills"></i> Medicamentos
+            </a>
+            <a href="{% url 'listar_clientes' %}" style="color: #f8f9fa; text-decoration: none; padding: 0.5rem 0;">
+                <i class="fas fa-users"></i> Clientes
+            </a>
+            <a href="{% url 'criar_pedido' %}" style="color: #f8f9fa; text-decoration: none; padding: 0.5rem 0;">
+                <i class="fas fa-shopping-cart"></i> Registrar Entrega
+            </a>
+            <a href="{% url 'listar_pedidos' %}" style="color: #f8f9fa; text-decoration: none; padding: 0.5rem 0;">
+                <i class="fas fa-list"></i> Pedidos
+            </a>
+            {% if user.is_gerente %}
+            <div style="position: relative; display: inline-block;">
+                <a href="#" onclick="toggleDropdown()" style="color: #f8f9fa; text-decoration: none; padding: 0.5rem 0;">
+                    <i class="fas fa-cog"></i> Gerenciamento <i class="fas fa-caret-down"></i>
+                </a>
+                <div id="dropdown" style="display: none; position: absolute; background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); top: 100%; left: 0; z-index: 1000; min-width: 200px;">
+                    <a href="{% url 'relatorio_cliente_medicamento' %}" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none; border-bottom: 1px solid #eee;">
+                        <i class="fas fa-chart-bar"></i> Relatórios
+                    </a>
+                    <a href="{% url 'user_management_list' %}" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none;">
+                        <i class="fas fa-users-cog"></i> Gerenciar Usuários
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
 
     <main>
         {% block content %}
@@ -28,6 +90,23 @@
         <p>&copy; {% now "Y" %} SysFarma. Todos os direitos reservados.</p>
     </footer>
 
+    <script>
+    function toggleDropdown() {
+        var dropdown = document.getElementById("dropdown");
+        dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
+    }
+    
+    // Fechar dropdown ao clicar fora
+    window.onclick = function(event) {
+        if (!event.target.matches('.fa-caret-down') && !event.target.closest('[onclick="toggleDropdown()"]')) {
+            var dropdown = document.getElementById("dropdown");
+            if (dropdown) {
+                dropdown.style.display = "none";
+            }
+        }
+    }
+    </script>
+    
     <!-- Scripts JS futuros -->
     {% block scripts %}
     {% endblock %}

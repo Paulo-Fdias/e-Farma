@@ -5,6 +5,7 @@ from openpyxl.styles import Font
 # from django.contrib.auth.forms import UserCreationForm
 from django.http import HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth import logout
 from django.db import transaction
 from usersApp.forms import CustomUserCreationForm
 from django.shortcuts import render, redirect, get_object_or_404
@@ -21,6 +22,17 @@ from django.db.models import Q, Sum, Count, Avg
 from decimal import Decimal
 from django.contrib.auth import get_user_model
 from .utils import render_to_pdf
+from .decorators import (
+    gerente_required, 
+    balconista_or_gerente_required,
+    GerenteRequiredMixin,
+    BalconistaOrGerenteRequiredMixin,
+    StockManagementMixin,
+    UserManagementMixin,
+    ReportsViewMixin,
+    DeliveryRegistrationMixin,
+    DataConsultationMixin
+)
 
 User = get_user_model()
 
@@ -29,7 +41,13 @@ User = get_user_model()
 def home(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
-    return render(request, 'Farmacia/home.html')
+    return render(request, 'farmacia/home.html')
+
+
+def custom_logout_view(request):
+    """View personalizada de logout"""
+    logout(request)
+    return redirect('home')
 
 
 def recoverPwssd(request):
@@ -37,6 +55,10 @@ def recoverPwssd(request):
 
 
 def createUser(request):
+    # Permitir acesso para usuários não logados (registro público) ou para gerentes
+    if request.user.is_authenticated and not request.user.is_gerente():
+        return render(request, 'farmacia/access_denied.html', status=403)
+    
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
@@ -72,7 +94,7 @@ def dashboard(request):
 
 
 # @login_required
-class listPillsView(LoginRequiredMixin, ListView):
+class listPillsView(DataConsultationMixin, ListView):
     model = Medicamento
     template_name = 'farmacia/listar_medicamentos.html'
     context_object_name = 'medicamentos'
@@ -93,7 +115,7 @@ class listPillsView(LoginRequiredMixin, ListView):
 
 # CUD
 
-@login_required
+@gerente_required
 def createPill(request):
     if request.method == 'POST':
         form = MedicamentoForm(request.POST)
@@ -106,7 +128,7 @@ def createPill(request):
     return render(request, 'farmacia/medicamentos_form.html', {'form': form, 'acao': 'Cadastrar'})
 
 
-@login_required
+@gerente_required
 def updatePill(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
     if request.method == 'POST':
@@ -120,7 +142,7 @@ def updatePill(request, pk):
     return render(request, 'farmacia/medicamentos_form.html', {'form': form, 'acao': 'Alterar'})
 
 
-@login_required
+@gerente_required
 def deletePill(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
     if request.method == 'POST':
@@ -133,7 +155,7 @@ def deletePill(request, pk):
 # OPERAÇÕES NOS CLIENTES
 
 
-class ClienteListView(LoginRequiredMixin, ListView):
+class ClienteListView(DataConsultationMixin, ListView):
     model = Cliente
     template_name = 'farmacia/listar_clientes.html'  # Aponta para o nosso template
     context_object_name = 'clientes'  # Define o nome da lista no template
@@ -156,7 +178,7 @@ class ClienteListView(LoginRequiredMixin, ListView):
         return queryset
 
 
-class ClienteCreateView(LoginRequiredMixin, CreateView):
+class ClienteCreateView(GerenteRequiredMixin, CreateView):
     model = Cliente
     form_class = ClienteForm
     template_name = 'farmacia/client_form.html'
@@ -168,7 +190,7 @@ class ClienteCreateView(LoginRequiredMixin, CreateView):
         return context
 
 
-class ClienteUpdateView(LoginRequiredMixin, UpdateView):
+class ClienteUpdateView(GerenteRequiredMixin, UpdateView):
     model = Cliente
     form_class = ClienteForm
     template_name = 'farmacia/client_form.html'
@@ -180,7 +202,7 @@ class ClienteUpdateView(LoginRequiredMixin, UpdateView):
         return context
 
 
-class ClienteDeleteView(LoginRequiredMixin, DeleteView):
+class ClienteDeleteView(GerenteRequiredMixin, DeleteView):
     model = Cliente
     template_name = 'farmacia/cliente_confirm_delete.html'
     success_url = reverse_lazy('listar_clientes')
@@ -189,13 +211,13 @@ class ClienteDeleteView(LoginRequiredMixin, DeleteView):
 
 # PEDIDOS
 
-class PedidoDetailView(LoginRequiredMixin, DetailView):
+class PedidoDetailView(DataConsultationMixin, DetailView):
     model = Pedido
     template_name = 'farmacia/detalhe_pedido.html'
     context_object_name = 'pedido'
 
 
-class PedidoListView(LoginRequiredMixin, ListView):
+class PedidoListView(DataConsultationMixin, ListView):
     model = Pedido
     template_name = 'farmacia/listar_pedidos.html'
     context_object_name = 'pedidos'
@@ -220,7 +242,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
         return queryset
 
 
-@login_required
+@balconista_or_gerente_required
 def criar_pedido(request):
     # Instancia os formulários. Se a requisição for POST, preenche com os dados; se for GET, cria formulários vazios.
     # pedido_form = PedidoForm(request.POST or None)
@@ -373,7 +395,7 @@ def criar_pedido(request):
 
 # FILTROS AVANÇADOS DE MEDICAMENTOS
 
-class MedicamentoFiltroView(LoginRequiredMixin, ListView):
+class MedicamentoFiltroView(StockManagementMixin, ListView):
     """
     View para filtros avançados de medicamentos.
     Permite filtrar por nome, dosagem, quantidade, preço, tipo de venda e data.
@@ -513,7 +535,7 @@ class MedicamentoFiltroView(LoginRequiredMixin, ListView):
 ##TEMOS 2???????
 
 
-class PedidoFiltroView(LoginRequiredMixin, ListView):
+class PedidoFiltroView(DataConsultationMixin, ListView):
     """
     View para filtros avançados de pedidos.
     Permite filtrar por medicamento, data, cliente, vendedor, valor, etc.
@@ -694,7 +716,7 @@ class PedidoFiltroView(LoginRequiredMixin, ListView):
 from .services import RelatorioServiceFactory, criar_filtros_pela_requisicao
 from .utils import render_relatorio_html, render_relatorio_pdf, render_relatorio_xlsx
 
-@login_required
+@gerente_required
 def relatorio_cliente_medicamento(request):
     """
     View única que busca os dados do relatório e decide o formato de saída
