@@ -12,6 +12,26 @@ from .user_views import (
     toggle_user_status,
     reset_user_password
 )
+from .audit_views import (
+    AuditLogListView,
+    AuditLogDetailView,
+    audit_dashboard,
+    audit_export_csv,
+    audit_stats_api,
+    audit_user_activity
+)
+from .notification_views import (
+    notification_center,
+    mark_notification_read,
+    mark_all_notifications_read,
+    get_notification_count,
+    notification_dropdown,
+    notification_management,
+    run_manual_checks,
+    create_system_notification,
+    notification_detail,
+    dismiss_notification
+)
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -59,6 +79,28 @@ urlpatterns = [
     path('usuarios/<int:pk>/deletar/', UserManagementDeleteView.as_view(), name='user_management_delete'),
     path('usuarios/<int:user_id>/toggle-status/', toggle_user_status, name='toggle_user_status'),
     path('usuarios/<int:user_id>/reset-password/', reset_user_password, name='reset_user_password'),
+    
+    #AUDITORIA E LOGS (apenas gerentes)
+    path('auditoria/', audit_dashboard, name='audit_dashboard'),
+    path('auditoria/logs/', AuditLogListView.as_view(), name='audit_logs'),
+    path('auditoria/logs/<int:pk>/', AuditLogDetailView.as_view(), name='audit_log_detail'),
+    path('auditoria/export/', audit_export_csv, name='audit_export_csv'),
+    path('auditoria/api/stats/', audit_stats_api, name='audit_stats_api'),
+    path('auditoria/usuario/<int:user_id>/', audit_user_activity, name='audit_user_activity'),
+    
+    #NOTIFICAÇÕES INTERNAS
+    path('notifications/', notification_center, name='notification_center'),
+    path('notifications/mark-read/<uuid:notification_id>/', mark_notification_read, name='mark_notification_read'),
+    path('notifications/mark-all-read/', mark_all_notifications_read, name='mark_all_notifications_read'),
+    path('notifications/count/', get_notification_count, name='get_notification_count'),
+    path('notifications/dropdown/', notification_dropdown, name='notification_dropdown'),
+    path('notifications/<uuid:notification_id>/', notification_detail, name='notification_detail'),
+    path('notifications/dismiss/<uuid:notification_id>/', dismiss_notification, name='dismiss_notification'),
+    
+    #GERENCIAMENTO DE NOTIFICAÇÕES (apenas gerentes)
+    path('notifications/management/', notification_management, name='notification_management'),
+    path('notifications/run-checks/', run_manual_checks, name='run_manual_checks'),
+    path('notifications/create-system/', create_system_notification, name='create_system_notification'),
 ]
 
 #Só terá efeito quando DEBUG=True em settings.py

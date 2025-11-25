@@ -1,0 +1,644 @@
+{% extends 'farmacia/_layout.html' %}
+{% load static %}
+
+{% block title %}{{ notification.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notification-detail-page {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .breadcrumb {
+        background: white;
+        border-radius: 15px;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: '→';
+        color: #6c757d;
+    }
+    
+    .notification-detail-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: 1px solid rgba(0,0,0,0.05);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .notification-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .notification-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        backdrop-filter: blur(10px);
+    }
+    
+    .notification-badges {
+        position: relative;
+        z-index: 2;
+        margin-bottom: 1.5rem;
+    }
+    
+    .priority-indicator {
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .notification-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .notification-meta-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        font-size: 1rem;
+        opacity: 0.9;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .notification-meta-header i {
+        margin-right: 0.5rem;
+    }
+    
+    .notification-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        position: relative;
+        z-index: 2;
+    }
+    
+    .notification-content {
+        padding: 2.5rem;
+    }
+    
+    .content-section {
+        margin-bottom: 2.5rem;
+    }
+    
+    .content-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .notification-message {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: #4a5568;
+    }
+    
+    .action-alert {
+        background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+        border: 1px solid #bbdefb;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .action-alert h6 {
+        color: #1976d2;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .metadata-card {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 15px;
+        padding: 2rem;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .metadata-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .metadata-item {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .metadata-label {
+        font-size: 0.8rem;
+        color: #718096;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .metadata-value {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #2d3748;
+    }
+    
+    .notification-footer {
+        background: #f8f9fa;
+        padding: 2rem 2.5rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .sidebar-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        border: 1px solid rgba(0,0,0,0.05);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    
+    .sidebar-card .card-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-bottom: 1px solid #dee2e6;
+        padding: 1.5rem;
+    }
+    
+    .sidebar-card .card-header h6 {
+        margin: 0;
+        font-weight: 600;
+        color: #495057;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .sidebar-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .timeline-item {
+        border-left: 3px solid #e2e8f0;
+        padding-left: 1.5rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -8px;
+        top: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: 3px solid white;
+    }
+    
+    .timeline-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .timeline-text {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    .user-display {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+    
+    .user-info h6 {
+        margin: 0;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .user-info small {
+        color: #718096;
+    }
+    
+    .entity-display {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .entity-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .entity-info h6 {
+        margin: 0;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .entity-info small {
+        color: #718096;
+    }
+    
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn {
+        border-radius: 10px;
+        font-weight: 500;
+        padding: 0.6rem 1.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+        border: none;
+    }
+    
+    .btn-outline-danger:hover {
+        background: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    .back-button {
+        background: white;
+        border: 2px solid #e2e8f0;
+        color: #4a5568;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .back-button:hover {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+        color: #2d3748;
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="notification-detail-page">
+<div class="container-fluid">
+    <!-- Navegação -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'notification_center' %}" class="text-decoration-none">
+                    <i class="fas fa-bell"></i> Notificações
+                </a>
+            </li>
+            <li class="breadcrumb-item active">{{ notification.title|truncatechars:50 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Conteúdo Principal -->
+        <div class="col-lg-8">
+            <div class="notification-detail-card">
+                <div class="notification-header">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="notification-badges">
+                                <span class="priority-indicator" style="background-color: {{ notification.get_priority_color }}; border-color: {{ notification.get_priority_color }};">
+                                    <i class="{{ notification.get_type_icon }}"></i>
+                                    {{ notification.get_priority_display }}
+                                </span>
+                                {% if not notification.is_read %}
+                                    <span class="status-badge bg-info text-white ms-2">Nova</span>
+                                {% endif %}
+                                {% if notification.is_expired %}
+                                    <span class="status-badge bg-warning text-dark ms-2">Expirada</span>
+                                {% endif %}
+                            </div>
+                            <h1 class="notification-title">{{ notification.title }}</h1>
+                            <div class="notification-meta-header">
+                                <span>
+                                    <i class="fas fa-tag"></i> {{ notification.get_notification_type_display }}
+                                </span>
+                                <span>
+                                    <i class="fas fa-clock"></i> {{ notification.get_time_ago }} atrás
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="notification-icon" style="background-color: {{ notification.get_priority_color }}; border-color: {{ notification.get_priority_color }};">
+                                <i class="{{ notification.get_type_icon }} fa-3x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="notification-content">
+                    <div class="content-section">
+                        <h5 class="content-title">
+                            <i class="fas fa-file-alt"></i>
+                            Descrição
+                        </h5>
+                        <div class="notification-message">{{ notification.message|linebreaks }}</div>
+                    </div>
+                    
+                    {% if notification.action_url %}
+                    <div class="action-alert">
+                        <h6><i class="fas fa-info-circle"></i> Ação Recomendada</h6>
+                        <a href="{{ notification.action_url }}" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt"></i> {{ notification.action_label|default:"Executar Ação" }}
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Metadados Adicionais -->
+                    {% if notification.metadata %}
+                    <div class="content-section">
+                        <h5 class="content-title">
+                            <i class="fas fa-info-circle"></i>
+                            Informações Adicionais
+                        </h5>
+                        <div class="metadata-card">
+                            <div class="metadata-grid">
+                                {% for key, value in notification.metadata.items %}
+                                <div class="metadata-item">
+                                    <div class="metadata-label">{{ key|title|capfirst }}</div>
+                                    <div class="metadata-value">{{ value }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="notification-footer">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            {% if not notification.is_read %}
+                            <button class="btn btn-success me-3" onclick="markAsRead()">
+                                <i class="fas fa-check"></i> Marcar como Lida
+                            </button>
+                            {% endif %}
+                            
+                            {% if user.is_gerente or notification.target_user == user %}
+                            <button class="btn btn-outline-danger" onclick="dismissNotification()">
+                                <i class="fas fa-times"></i> Remover Notificação
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div class="col-auto">
+                            <a href="{% url 'notification_center' %}" class="back-button">
+                                <i class="fas fa-arrow-left"></i> Voltar
+                            </a>
+                        </div>
+                        <div class="col-auto">
+                            <small class="text-muted">
+                                ID: {{ notification.id }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar com Informações -->
+        <div class="col-lg-4">
+            <!-- Status -->
+            <div class="sidebar-card">
+                <div class="card-header">
+                    <h6><i class="fas fa-info-circle"></i> Status da Notificação</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline-item">
+                        <div class="timeline-title">Criada</div>
+                        <div class="timeline-text">
+                            {{ notification.created_at|date:"d/m/Y H:i" }}
+                            ({{ notification.get_time_ago }} atrás)
+                        </div>
+                    </div>
+                    
+                    {% if notification.read_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-title">Lida</div>
+                        <div class="timeline-text">
+                            {{ notification.read_at|date:"d/m/Y H:i" }}
+                            {% if notification.read_by %}
+                                por {{ notification.read_by.get_full_name|default:notification.read_by.username }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if notification.expires_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            {% if notification.is_expired %}Expirou{% else %}Expira{% endif %}
+                        </div>
+                        <div class="timeline-text">
+                            {{ notification.expires_at|date:"d/m/Y H:i" }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Destinatário -->
+            <div class="sidebar-card">
+                <div class="card-header">
+                    <h6><i class="fas fa-users"></i> Destinatário</h6>
+                </div>
+                <div class="card-body">
+                    {% if notification.target_user %}
+                        <div class="user-display">
+                            <div class="user-avatar">
+                                {{ notification.target_user.get_full_name.0|default:notification.target_user.username.0|upper }}
+                            </div>
+                            <div class="user-info">
+                                <h6>{{ notification.target_user.get_full_name|default:notification.target_user.username }}</h6>
+                                <small>Usuário Específico</small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="user-display">
+                            <div class="user-avatar">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="user-info">
+                                <h6>{{ notification.get_target_role_display }}</h6>
+                                <small>Grupo de Usuários</small>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Entidade Relacionada -->
+            {% if notification.related_entity %}
+            <div class="sidebar-card">
+                <div class="card-header">
+                    <h6><i class="fas fa-link"></i> Entidade Relacionada</h6>
+                </div>
+                <div class="card-body">
+                    <div class="entity-display">
+                        {% if notification.related_entity == 'MEDICAMENTO' %}
+                            <div class="entity-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                        {% elif notification.related_entity == 'CLIENTE' %}
+                            <div class="entity-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% elif notification.related_entity == 'PEDIDO' %}
+                            <div class="entity-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        {% elif notification.related_entity == 'USUARIO' %}
+                            <div class="entity-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                        {% else %}
+                            <div class="entity-icon" style="background: linear-gradient(135deg, #6b7280, #4b5563);">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                        {% endif %}
+                        <div class="entity-info">
+                            <h6>{{ notification.get_related_entity_display }}</h6>
+                            <small>ID: {{ notification.related_id }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function markAsRead() {
+    fetch(`/notifications/mark-read/{{ notification.id }}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        alert('Erro ao marcar notificação como lida');
+    });
+}
+
+function dismissNotification() {
+    if (!confirm('Remover esta notificação? Esta ação não pode ser desfeita.')) return;
+    
+    fetch(`/notifications/dismiss/{{ notification.id }}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = '{% url "notification_center" %}';
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        alert('Erro ao remover notificação');
+    });
+}
+</script>
+{% endblock %}

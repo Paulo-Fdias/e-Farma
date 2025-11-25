@@ -1,0 +1,254 @@
+{% extends 'farmacia/_layout.html' %}
+
+{% block title %}Logs de Auditoria - SysFarma{% endblock %}
+
+{% block app_content %}
+<div class="card" style="max-width: 1400px; margin: auto;">
+    
+    <!-- Cabeçalho -->
+    <div style="margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid var(--cor-primaria);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 style="color: var(--cor-primaria); margin-bottom: 0.5rem;">
+                    <i class="fas fa-list"></i> Logs de Auditoria
+                </h2>
+                <p style="color: #666; margin: 0;">
+                    Histórico completo de operações do sistema
+                </p>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <a href="{% url 'audit_dashboard' %}" class="btn" style="background: var(--cor-primaria); color: white; padding: 0.75rem 1.5rem; text-decoration: none;">
+                    <i class="fas fa-chart-bar"></i> Dashboard
+                </a>
+                <a href="{% url 'audit_export_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn" style="background: #28a745; color: white; padding: 0.75rem 1.5rem; text-decoration: none;">
+                    <i class="fas fa-download"></i> Exportar CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+        <h4 style="color: var(--cor-primaria); margin-bottom: 1rem;">
+            <i class="fas fa-filter"></i> Filtros
+        </h4>
+        
+        <form method="get" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: end;">
+            <div>
+                <label for="date_from" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Data Inicial:</label>
+                <input type="date" id="date_from" name="date_from" value="{{ current_filters.date_from }}" 
+                       style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+            
+            <div>
+                <label for="date_to" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Data Final:</label>
+                <input type="date" id="date_to" name="date_to" value="{{ current_filters.date_to }}"
+                       style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+            
+            <div>
+                <label for="action" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Ação:</label>
+                <select id="action" name="action" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">Todas</option>
+                    {% for key, value in action_choices %}
+                    <option value="{{ key }}" {% if current_filters.action == key %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label for="entity" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Entidade:</label>
+                <select id="entity" name="entity" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">Todas</option>
+                    {% for key, value in entity_choices %}
+                    <option value="{{ key }}" {% if current_filters.entity == key %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label for="criticality" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Criticidade:</label>
+                <select id="criticality" name="criticality" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">Todas</option>
+                    {% for key, value in criticality_choices %}
+                    <option value="{{ key }}" {% if current_filters.criticality == key %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="grid-column: span 2;">
+                <label for="search" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Busca:</label>
+                <input type="text" id="search" name="search" value="{{ current_filters.search }}" placeholder="Buscar por descrição, usuário..."
+                       style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" style="flex: 1; padding: 0.5rem; background: var(--cor-primaria); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <a href="{% url 'audit_logs' %}" style="flex: 1; padding: 0.5rem; background: #6c757d; color: white; border: none; border-radius: 4px; text-decoration: none; text-align: center;">
+                    <i class="fas fa-times"></i> Limpar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Estatísticas Rápidas -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
+        <div style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ total_logs }}</div>
+            <div style="font-size: 0.9rem;">Total de Logs</div>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ logs_today }}</div>
+            <div style="font-size: 0.9rem;">Operações Hoje</div>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #ffc107, #fd7e14); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ logs_this_week }}</div>
+            <div style="font-size: 0.9rem;">Esta Semana</div>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ critical_logs }}</div>
+            <div style="font-size: 0.9rem;">Críticos</div>
+        </div>
+    </div>
+
+    <!-- Lista de Logs -->
+    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        {% if logs %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead style="background: var(--cor-primaria); color: white;">
+                    <tr>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #dee2e6;">Data/Hora</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #dee2e6;">Usuário</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #dee2e6;">Ação</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #dee2e6;">Entidade</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #dee2e6;">Descrição</th>
+                        <th style="padding: 1rem; text-align: center; border-bottom: 1px solid #dee2e6;">Criticidade</th>
+                        <th style="padding: 1rem; text-align: center; border-bottom: 1px solid #dee2e6;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr style="border-bottom: 1px solid #f8f9fa; {% if not log.success %}background-color: #fff5f5;{% elif log.criticality == 'CRITICAL' %}background-color: #fff5f5;{% elif log.criticality == 'HIGH' %}background-color: #fffbf0;{% endif %}">
+                        <td style="padding: 1rem; font-family: monospace; color: #666;">
+                            {{ log.get_formatted_timestamp }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if log.user %}
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-user" style="color: #6c757d;"></i>
+                                    {{ log.user.username }}
+                                    {% if log.user.is_gerente %}
+                                        <span style="background: #28a745; color: white; padding: 1px 6px; border-radius: 8px; font-size: 0.7rem;">G</span>
+                                    {% else %}
+                                        <span style="background: #17a2b8; color: white; padding: 1px 6px; border-radius: 8px; font-size: 0.7rem;">B</span>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <span style="color: #6c757d; font-style: italic;">Sistema</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="{{ log.get_action_icon }}" style="color: 
+                                    {% if log.action == 'CREATE' %}#28a745
+                                    {% elif log.action == 'UPDATE' %}#ffc107
+                                    {% elif log.action == 'DELETE' %}#dc3545
+                                    {% elif log.action == 'VIEW' %}#17a2b8
+                                    {% else %}#6c757d{% endif %};"></i>
+                                {{ log.get_action_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                {% if log.entity == 'MEDICAMENTO' %}<i class="fas fa-pills" style="color: #28a745;"></i>
+                                {% elif log.entity == 'CLIENTE' %}<i class="fas fa-users" style="color: #17a2b8;"></i>
+                                {% elif log.entity == 'PEDIDO' %}<i class="fas fa-shopping-cart" style="color: #ffc107;"></i>
+                                {% elif log.entity == 'USUARIO' %}<i class="fas fa-user" style="color: #6f42c1;"></i>
+                                {% elif log.entity == 'RELATORIO' %}<i class="fas fa-chart-bar" style="color: #e83e8c;"></i>
+                                {% else %}<i class="fas fa-cog" style="color: #6c757d;"></i>{% endif %}
+                                {{ log.get_entity_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem; max-width: 300px;">
+                            <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ log.description }}">
+                                {{ log.description }}
+                            </div>
+                            {% if log.entity_id %}
+                            <small style="color: #6c757d;">ID: {{ log.entity_id }}</small>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem; text-align: center;">
+                            <span style="background-color: {{ log.get_criticality_color }}; color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 500;">
+                                {{ log.get_criticality_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem; text-align: center;">
+                            {% if log.success %}
+                                <span style="color: #28a745; font-weight: 500;">
+                                    <i class="fas fa-check-circle"></i> Sucesso
+                                </span>
+                            {% else %}
+                                <span style="color: #dc3545; font-weight: 500;" title="{{ log.error_message }}">
+                                    <i class="fas fa-times-circle"></i> Falha
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #6c757d;">
+            <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+            <h4>Nenhum log encontrado</h4>
+            <p>Não há logs que correspondam aos filtros aplicados.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Paginação -->
+    {% if is_paginated %}
+    <div style="margin-top: 2rem; text-align: center;">
+        <div style="display: inline-flex; gap: 0.25rem; background: white; padding: 0.5rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+                   style="padding: 0.5rem 0.75rem; color: var(--cor-primaria); text-decoration: none; border-radius: 4px;">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+                <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+                   style="padding: 0.5rem 0.75rem; color: var(--cor-primaria); text-decoration: none; border-radius: 4px;">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+            {% endif %}
+            
+            <span style="padding: 0.5rem 1rem; background: var(--cor-primaria); color: white; border-radius: 4px;">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+                   style="padding: 0.5rem 0.75rem; color: var(--cor-primaria); text-decoration: none; border-radius: 4px;">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+                   style="padding: 0.5rem 0.75rem; color: var(--cor-primaria); text-decoration: none; border-radius: 4px;">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        
+        <p style="margin-top: 1rem; color: #6c757d;">
+            Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} logs
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -33,6 +33,14 @@ from .decorators import (
     DeliveryRegistrationMixin,
     DataConsultationMixin
 )
+from .audit_decorators import (
+    audit_create,
+    audit_update, 
+    audit_delete,
+    audit_view,
+    audit_login,
+    AuditMixin
+)
 
 User = get_user_model()
 
@@ -116,6 +124,7 @@ class listPillsView(DataConsultationMixin, ListView):
 # CUD
 
 @gerente_required
+@audit_create('MEDICAMENTO', 'HIGH')
 def createPill(request):
     if request.method == 'POST':
         form = MedicamentoForm(request.POST)
@@ -129,6 +138,7 @@ def createPill(request):
 
 
 @gerente_required
+@audit_update('MEDICAMENTO', 'HIGH')
 def updatePill(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
     if request.method == 'POST':
@@ -143,6 +153,7 @@ def updatePill(request, pk):
 
 
 @gerente_required
+@audit_delete('MEDICAMENTO', 'CRITICAL')
 def deletePill(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
     if request.method == 'POST':
@@ -178,11 +189,12 @@ class ClienteListView(DataConsultationMixin, ListView):
         return queryset
 
 
-class ClienteCreateView(GerenteRequiredMixin, CreateView):
+class ClienteCreateView(AuditMixin, GerenteRequiredMixin, CreateView):
     model = Cliente
     form_class = ClienteForm
     template_name = 'farmacia/client_form.html'
     success_url = reverse_lazy('listar_clientes')
+    audit_criticality = 'MEDIUM'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -190,11 +202,12 @@ class ClienteCreateView(GerenteRequiredMixin, CreateView):
         return context
 
 
-class ClienteUpdateView(GerenteRequiredMixin, UpdateView):
+class ClienteUpdateView(AuditMixin, GerenteRequiredMixin, UpdateView):
     model = Cliente
     form_class = ClienteForm
     template_name = 'farmacia/client_form.html'
     success_url = reverse_lazy('listar_clientes')
+    audit_criticality = 'HIGH'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -202,11 +215,13 @@ class ClienteUpdateView(GerenteRequiredMixin, UpdateView):
         return context
 
 
-class ClienteDeleteView(GerenteRequiredMixin, DeleteView):
+class ClienteDeleteView(AuditMixin, GerenteRequiredMixin, DeleteView):
     model = Cliente
     template_name = 'farmacia/cliente_confirm_delete.html'
     success_url = reverse_lazy('listar_clientes')
     context_object_name = 'cliente'
+    audit_action = 'DELETE'
+    audit_criticality = 'HIGH'
 
 
 # PEDIDOS
@@ -243,6 +258,7 @@ class PedidoListView(DataConsultationMixin, ListView):
 
 
 @balconista_or_gerente_required
+@audit_create('PEDIDO', 'MEDIUM')
 def criar_pedido(request):
     # Instancia os formulários. Se a requisição for POST, preenche com os dados; se for GET, cria formulários vazios.
     # pedido_form = PedidoForm(request.POST or None)
@@ -717,6 +733,7 @@ from .services import RelatorioServiceFactory, criar_filtros_pela_requisicao
 from .utils import render_relatorio_html, render_relatorio_pdf, render_relatorio_xlsx
 
 @gerente_required
+@audit_view('RELATORIO', 'MEDIUM')
 def relatorio_cliente_medicamento(request):
     """
     View única que busca os dados do relatório e decide o formato de saída

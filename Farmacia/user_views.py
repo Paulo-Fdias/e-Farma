@@ -5,12 +5,13 @@ from django.urls import reverse_lazy
 from django.contrib.auth import get_user_model
 from usersApp.forms import CustomUserCreationForm
 from .decorators import UserManagementMixin, gerente_required
+from .audit_decorators import AuditMixin
 from django.contrib.auth.models import Group
 
 User = get_user_model()
 
 
-class UserManagementListView(UserManagementMixin, ListView):
+class UserManagementListView(AuditMixin, UserManagementMixin, ListView):
     """
     View para listar todos os usuários do sistema.
     Apenas gerentes têm acesso.
@@ -19,6 +20,12 @@ class UserManagementListView(UserManagementMixin, ListView):
     template_name = 'farmacia/user_management/listar_usuarios.html'
     context_object_name = 'usuarios'
     paginate_by = 20
+    audit_action = 'VIEW'
+    audit_entity = 'USUARIO'
+    audit_criticality = 'LOW'
+    audit_action = 'VIEW'
+    audit_entity = 'USUARIO'
+    audit_criticality = 'LOW'
     ordering = ['username']
 
     def get_queryset(self):
@@ -37,15 +44,16 @@ class UserManagementListView(UserManagementMixin, ListView):
         return context
 
 
-class UserManagementCreateView(UserManagementMixin, CreateView):
+class UserManagementCreateView(AuditMixin, UserManagementMixin, CreateView):
     """
-    View para criar novos usuários.
+    View para criar novos usuários do sistema.
     Apenas gerentes têm acesso.
     """
     model = User
     form_class = CustomUserCreationForm
-    template_name = 'farmacia/user_management/usuario_form.html'
+    template_name = 'farmacia/user_management/criar_usuario.html'
     success_url = reverse_lazy('user_management_list')
+    audit_criticality = 'CRITICAL'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -70,15 +78,16 @@ class UserManagementCreateView(UserManagementMixin, CreateView):
         return response
 
 
-class UserManagementUpdateView(UserManagementMixin, UpdateView):
+class UserManagementUpdateView(AuditMixin, UserManagementMixin, UpdateView):
     """
     View para editar usuários existentes.
     Apenas gerentes têm acesso.
     """
     model = User
     fields = ['username', 'first_name', 'last_name', 'email', 'perfil', 'is_active']
-    template_name = 'farmacia/user_management/usuario_form.html'
+    template_name = 'farmacia/user_management/editar_usuario.html'
     success_url = reverse_lazy('user_management_list')
+    audit_criticality = 'CRITICAL'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -67,12 +67,15 @@
                 <a href="#" onclick="toggleDropdown()" style="color: #f8f9fa; text-decoration: none; padding: 0.5rem 0;">
                     <i class="fas fa-cog"></i> Gerenciamento <i class="fas fa-caret-down"></i>
                 </a>
-                <div id="dropdown" style="display: none; position: absolute; background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); top: 100%; left: 0; z-index: 1000; min-width: 200px;">
+                <div id="dropdown" style="display: none; position: absolute; background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); top: 100%; left: 0; z-index: 1000; min-width: 220px;">
                     <a href="{% url 'relatorio_cliente_medicamento' %}" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none; border-bottom: 1px solid #eee;">
                         <i class="fas fa-chart-bar"></i> Relatórios
                     </a>
-                    <a href="{% url 'user_management_list' %}" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none;">
+                    <a href="{% url 'user_management_list' %}" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none; border-bottom: 1px solid #eee;">
                         <i class="fas fa-users-cog"></i> Gerenciar Usuários
+                    </a>
+                    <a href="{% url 'audit_dashboard' %}" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none;">
+                        <i class="fas fa-shield-alt"></i> Auditoria e Logs
                     </a>
                 </div>
             </div>

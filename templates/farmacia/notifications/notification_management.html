@@ -1,0 +1,586 @@
+{% extends 'farmacia/_layout.html' %}
+{% load static %}
+
+{% block title %}Gerenciamento de Notificações{% endblock %}
+
+{% block extra_css %}
+<style>
+    .management-dashboard {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .page-header {
+        background: linear-gradient(135deg, #6c5ce7, #fd79a8);
+        color: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2.5rem;
+        box-shadow: 0 15px 35px rgba(108, 92, 231, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        backdrop-filter: blur(10px);
+    }
+    
+    .page-title {
+        font-size: 2.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .page-subtitle {
+        opacity: 0.95;
+        font-size: 1.2rem;
+        font-weight: 300;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .header-actions {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .stats-grid {
+        margin-bottom: 2.5rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 20px 20px 0 0;
+    }
+    
+    .stat-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .stat-label {
+        color: #718096;
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .management-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .management-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+    }
+    
+    .management-card .card-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-bottom: 1px solid #dee2e6;
+        padding: 1.5rem 2rem;
+    }
+    
+    .management-card .card-header h5 {
+        margin: 0;
+        font-weight: 600;
+        color: #495057;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .management-card .card-body {
+        padding: 2rem;
+    }
+    
+    .type-stat-card {
+        background: linear-gradient(135deg, #fff, #f8f9fa);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .type-stat-card:hover {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        transform: translateX(10px);
+        border-color: #6c5ce7;
+    }
+    
+    .critical-alert {
+        background: linear-gradient(135deg, #fee, #fdd);
+        border-left: 5px solid #dc3545;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .critical-alert:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2);
+    }
+    
+    .action-button {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        padding: 0.8rem 2rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .action-button:hover {
+        background: linear-gradient(135deg, #5a67d8, #6b46c1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .action-button.btn-success {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+        box-shadow: 0 5px 15px rgba(72, 187, 120, 0.3);
+    }
+    
+    .action-button.btn-success:hover {
+        background: linear-gradient(135deg, #38a169, #2f855a);
+        box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+    }
+    
+    .progress {
+        height: 12px;
+        border-radius: 10px;
+        background-color: #f1f3f4;
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+        transition: width 0.6s ease;
+    }
+    
+    .auto-checks-section {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-top: 2rem;
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+    }
+    
+    .auto-checks-section .card-header {
+        background: transparent;
+        border: none;
+        padding: 0 0 1rem 0;
+    }
+    
+    .auto-checks-section .card-header h5 {
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .check-stat {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .check-stat h4 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .check-stat small {
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .btn-lg.action-button {
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        border-radius: 15px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        color: white;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        opacity: 0.7;
+        margin-bottom: 1rem;
+    }
+    
+    .modal-header {
+        background: linear-gradient(135deg, #6c5ce7, #fd79a8);
+        border-bottom: none;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .modal-body {
+        padding: 2rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="management-dashboard">
+<div class="container-fluid">
+    <!-- Cabeçalho -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="page-title">
+                    <i class="fas fa-cogs"></i>
+                    Gerenciamento de Notificações
+                </h1>
+                <p class="page-subtitle mb-0">Painel administrativo para gerenciar notificações e alertas do sistema</p>
+            </div>
+            <div class="col-auto header-actions">
+                <button class="btn action-button me-2" onclick="runManualChecks()">
+                    <i class="fas fa-sync-alt"></i> Executar Verificações
+                </button>
+                <button class="btn action-button btn-success" data-bs-toggle="modal" data-bs-target="#createNotificationModal">
+                    <i class="fas fa-plus"></i> Nova Notificação
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estatísticas Principais -->
+    <div class="stats-grid">
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <span class="stat-number">{{ stats.total_active }}</span>
+                    <span class="stat-label">Notificações Ativas</span>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <span class="stat-number">{{ stats.total_unread }}</span>
+                    <span class="stat-label">Não Lidas</span>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <span class="stat-number">{{ stats.critical_unread }}</span>
+                    <span class="stat-label">Críticas Não Lidas</span>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <span class="stat-number">{{ stats.today }}</span>
+                    <span class="stat-label">Criadas Hoje</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Notificações por Tipo -->
+        <div class="col-md-6">
+            <div class="management-card card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Notificações por Tipo</h5>
+                </div>
+                <div class="card-body">
+                    {% for type_stat in type_stats %}
+                    <div class="type-stat-card">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h6 class="mb-1">{{ type_stat.notification_type }}</h6>
+                                <small class="text-muted">Total: {{ type_stat.total }} • Não lidas: {{ type_stat.unread }}</small>
+                            </div>
+                            <div class="col-auto">
+                                <div class="progress" style="width: 100px; height: 8px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {% widthratio type_stat.unread type_stat.total 100 %}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center">Nenhuma notificação encontrada</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Notificações Críticas -->
+        <div class="col-md-6">
+            <div class="management-card card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Notificações Críticas</h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% for notification in critical_notifications %}
+                    <div class="critical-alert card mb-2">
+                        <div class="card-body py-2">
+                            <h6 class="card-title mb-1">{{ notification.title }}</h6>
+                            <p class="card-text small mb-1">{{ notification.message|truncatechars:80 }}</p>
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i> {{ notification.get_time_ago }} atrás
+                                • <i class="fas fa-tag"></i> {{ notification.get_notification_type_display }}
+                            </small>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                        <p class="text-muted">Nenhuma notificação crítica pendente</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verificações Automáticas -->
+    <div class="auto-checks-section">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-robot"></i> Últimas Verificações Automáticas (24h)</h5>
+        </div>
+        <div class="card-body">
+            {% if recent_checks %}
+            <div class="row">
+                {% for check in recent_checks %}
+                <div class="col-md-3 mb-3">
+                    <div class="check-stat">
+                        <h4>{{ check.count }}</h4>
+                        <small>{{ check.notification_type }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-robot"></i>
+                <p class="mb-0">Nenhuma verificação automática registrada nas últimas 24 horas</p>
+            </div>
+            {% endif %}
+            
+            <hr style="border-color: rgba(255, 255, 255, 0.2);">
+            <div class="text-center">
+                <form method="post" action="{% url 'run_manual_checks' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-lg action-button">
+                        <i class="fas fa-sync-alt"></i> Executar Verificação Manual
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Modal para Criar Notificação -->
+<div class="modal fade" id="createNotificationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Criar Nova Notificação</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'create_system_notification' %}">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Título*</label>
+                                <input type="text" class="form-control" id="title" name="title" required maxlength="255">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="priority" class="form-label">Prioridade</label>
+                                <select class="form-select" id="priority" name="priority">
+                                    <option value="LOW">Baixa</option>
+                                    <option value="MEDIUM" selected>Média</option>
+                                    <option value="HIGH">Alta</option>
+                                    <option value="CRITICAL">Crítica</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Mensagem*</label>
+                        <textarea class="form-control" id="message" name="message" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="target_role" class="form-label">Destinatários</label>
+                                <select class="form-select" id="target_role" name="target_role">
+                                    <option value="ALL" selected>Todos os Usuários</option>
+                                    <option value="GERENTE">Apenas Gerentes</option>
+                                    <option value="BALCONISTA">Apenas Balconistas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="expires_in_hours" class="form-label">Expira em (horas)</label>
+                                <input type="number" class="form-control" id="expires_in_hours" name="expires_in_hours" 
+                                       placeholder="Deixe vazio para não expirar" min="1" max="8760">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-paper-plane"></i> Criar Notificação
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function runManualChecks() {
+    const button = document.querySelector('button[onclick="runManualChecks()"]');
+    const originalText = button.innerHTML;
+    
+    // Feedback visual
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Executando...';
+    button.disabled = true;
+    
+    // Fazer a requisição
+    fetch('{% url "run_manual_checks" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+    })
+    .then(() => {
+        // Recarregar a página para ver os resultados
+        location.reload();
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        button.innerHTML = originalText;
+        button.disabled = false;
+        alert('Erro ao executar verificações');
+    });
+}
+
+// Auto-refresh a cada 5 minutos
+setInterval(() => {
+    location.reload();
+}, 5 * 60 * 1000);
+</script>
+{% endblock %}

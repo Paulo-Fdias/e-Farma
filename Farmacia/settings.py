@@ -49,6 +49,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'Farmacia.audit_middleware.AuditMiddleware',  # Middleware de auditoria
+    'Farmacia.notification_middleware.NotificationMiddleware',  # Middleware de notificações
 ]
 
 ROOT_URLCONF = 'Farmacia.urls'
@@ -64,6 +66,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'Farmacia.notification_context.notifications_context',  # Context processor de notificações
             ],
         },
     },

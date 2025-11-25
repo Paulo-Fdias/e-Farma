@@ -56,6 +56,14 @@ class Medicamento(models.Model):
         verbose_name="Preço (R$)"
     )
 
+    # Campo para data de validade do medicamento
+    data_vencimento = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name="Data de Vencimento",
+        help_text="Data em que o medicamento vence"
+    )
+
     # --- Relacionamento com TipoVenda ---
     # ForeignKey cria a coluna 'tipo_venda_id' na tabela de medicamentos.
     tipo_venda = models.ForeignKey(
@@ -72,6 +80,43 @@ class Medicamento(models.Model):
 
     def __str__(self):
         return f"{self.nome}"
+    
+    def is_vencido(self):
+        """Verifica se o medicamento está vencido"""
+        from django.utils import timezone
+        if not self.data_vencimento:
+            return False
+        return timezone.now().date() > self.data_vencimento
+    
+    def dias_para_vencimento(self):
+        """Retorna quantos dias faltam para o vencimento"""
+        from django.utils import timezone
+        if not self.data_vencimento:
+            return None
+        return (self.data_vencimento - timezone.now().date()).days
+    
+    def is_proximo_vencimento(self, dias=30):
+        """Verifica se o medicamento está próximo ao vencimento"""
+        dias_restantes = self.dias_para_vencimento()
+        if dias_restantes is None:
+            return False
+        return 0 <= dias_restantes <= dias
+    
+    def get_status_validade(self):
+        """Retorna status da validade do medicamento"""
+        if not self.data_vencimento:
+            return "sem_validade"
+        
+        if self.is_vencido():
+            return "vencido"
+        
+        dias_restantes = self.dias_para_vencimento()
+        if dias_restantes <= 7:
+            return "vence_em_breve"
+        elif dias_restantes <= 30:
+            return "proximo_vencimento"
+        else:
+            return "valido"
     
 # Classe para a tabela Cliente
 class Cliente(models.Model):
@@ -310,3 +355,7 @@ class ItemPedido(models.Model):
 
     def __str__(self):
         return f"{self.quantidade}x {self.medicamento.nome}"
+
+
+# Importar modelos de notificações
+from .notification_models import InternalNotification
