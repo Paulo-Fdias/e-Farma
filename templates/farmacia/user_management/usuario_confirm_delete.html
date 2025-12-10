@@ -1,0 +1,146 @@
+{% extends 'farmacia/base.html' %}
+{% load static %}
+
+{% block title %}Deletar Usuário{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header pb-0">
+                    <div class="d-flex align-items-center">
+                        <h6 class="mb-0">Confirmar Desativação de Usuário</h6>
+                        <div class="ms-auto">
+                            <a href="{% url 'user_management_list' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> Voltar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle"></i> Atenção!
+                        </h6>
+                        <p class="mb-2">
+                            Você está prestes a <strong>desativar</strong> o usuário abaixo. 
+                            Esta ação pode ser revertida posteriormente.
+                        </p>
+                        <small class="text-muted">
+                            O usuário será desativado, mas seus dados serão preservados no sistema.
+                        </small>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card border">
+                                <div class="card-body">
+                                    <h6 class="card-title">Dados do Usuário</h6>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Nome de Usuário:</strong></td>
+                                            <td>{{ usuario.username }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nome Completo:</strong></td>
+                                            <td>{{ usuario.get_full_name|default:"Não informado" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Email:</strong></td>
+                                            <td>{{ usuario.email|default:"Não informado" }}</td>
+                                        </tr>
+                                        {% if usuario.cpf %}
+                                        <tr>
+                                            <td><strong>CPF:</strong></td>
+                                            <td>{{ usuario.cpf }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        <tr>
+                                            <td><strong>Perfil:</strong></td>
+                                            <td>
+                                                <span class="badge {% if usuario.perfil == 'GERENTE' %}bg-success{% else %}bg-info{% endif %}">
+                                                    {{ usuario.get_perfil_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status Atual:</strong></td>
+                                            <td>
+                                                {% if usuario.is_active %}
+                                                <span class="badge bg-success">Ativo</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">Inativo</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Último Login:</strong></td>
+                                            <td>
+                                                {% if usuario.last_login %}
+                                                {{ usuario.last_login|date:"d/m/Y H:i" }}
+                                                {% else %}
+                                                Nunca
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Data de Cadastro:</strong></td>
+                                            <td>{{ usuario.date_joined|date:"d/m/Y H:i" }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card border-warning">
+                                <div class="card-body">
+                                    <h6 class="card-title text-warning">
+                                        <i class="fas fa-info-circle"></i> Consequências da Desativação
+                                    </h6>
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-times text-danger"></i>
+                                            O usuário não poderá mais fazer login
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-times text-danger"></i>
+                                            Perderá acesso a todas as funcionalidades
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success"></i>
+                                            Dados históricos serão preservados
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success"></i>
+                                            Pode ser reativado a qualquer momento
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success"></i>
+                                            Vendas registradas permanecerão no sistema
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-end">
+                            <a href="{% url 'user_management_list' %}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-ban"></i> Sim, Desativar Usuário
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

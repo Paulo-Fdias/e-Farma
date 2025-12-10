@@ -10,7 +10,7 @@
             <i class="fas fa-user-circle fa-2x"></i>
             <div class="user-info">
                 <span class="user-name">{{ user.first_name|default:user.username }}</span>
-                <span class="user-role">{{ user.get_cargo_display|default:"Usuário" }}</span>
+                <span class="user-role">{{ user.get_perfil_display|default:"Usuário" }}</span>
             </div>
         </div>
 
@@ -48,13 +48,13 @@
                 <li>
                     <a href="{% url 'criar_pedido' %}" class="nav-link">
                         <i class="fas fa-shopping-cart"></i>
-                        <span>Criar Pedido</span>
+                        <span>Registrar Entrega</span>
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'listar_pedidos' %}" class="nav-link">
                         <i class="fas fa-search"></i>
-                        <span>Filtros Pedidos</span>
+                        <span>Consultar Pedidos</span>
                     </a>
                 </li>
                 <li>
@@ -64,11 +64,40 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'relatorio_cliente_medicamento' %}" class="nav-link">
-                        <i class="fas fa-chart-bar"></i>
-                        <span>Relatório Cliente-Med</span>
+                    <a href="{% url 'notification_center' %}" class="nav-link">
+                        <i class="fas fa-bell"></i>
+                        <span>Notificações</span>
+                        {% if user_notifications.unread_count > 0 %}
+                            <span class="nav-badge">{{ user_notifications.unread_count }}</span>
+                        {% endif %}
                     </a>
                 </li>
+                {% if user.is_gerente %}
+                <li>
+                    <a href="{% url 'audit_dashboard' %}" class="nav-link">
+                        <i class="fas fa-history"></i>
+                        <span>Auditoria</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'notification_management' %}" class="nav-link">
+                        <i class="fas fa-cogs"></i>
+                        <span>Gerenciar Notificações</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'relatorio_cliente_medicamento' %}" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'user_management_list' %}" class="nav-link">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Gerenciar Usuários</span>
+                    </a>
+                </li>
+                {% endif %}
             </ul>
         </nav>
     </aside>
@@ -80,7 +109,7 @@
         </div>
     </main>
 
-</div>
+</div> <!-- Fim app-container -->
 
 <style>
 /* --- Layout aprimorado --- */
@@ -198,6 +227,25 @@ html, body {
     color: #ffffff;
 }
 
+.nav-badge {
+    background-color: #dc3545;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    min-width: 18px;
+    text-align: center;
+    line-height: 1;
+    margin-left: auto;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 /* Main content */
 .main-content {
     flex-grow: 1;
@@ -235,4 +283,46 @@ html, body {
     background-color: #2980b9;
 }
 </style>
+
+<script>
+// Atualização automática do contador de notificações na sidebar
+document.addEventListener('DOMContentLoaded', function() {
+    // Atualização automática do contador de notificações (a cada 2 minutos)
+    setInterval(function() {
+        updateNotificationCount();
+    }, 2 * 60 * 1000);
+});
+
+function updateNotificationCount() {
+    fetch('/notifications/count/')
+    .then(response => response.json())
+    .then(data => {
+        // Atualiza badge da sidebar
+        const sidebarBadge = document.querySelector('.nav-badge');
+        if (sidebarBadge) {
+            sidebarBadge.textContent = data.unread_count;
+            sidebarBadge.style.display = data.unread_count > 0 ? 'inline' : 'none';
+        }
+    })
+    .catch(error => {
+        console.error('Erro ao atualizar contador de notificações:', error);
+    });
+}
+
+// Função auxiliar para obter token CSRF dos cookies
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
 {% endblock %}

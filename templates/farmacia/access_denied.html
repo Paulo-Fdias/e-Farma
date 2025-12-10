@@ -1,0 +1,90 @@
+{% extends 'farmacia/base.html' %}
+{% load static %}
+
+{% block title %}Acesso Negado - SysFarma{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white text-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-ban fa-2x"></i>
+                    </h4>
+                    <h5 class="mt-2">Acesso Negado</h5>
+                </div>
+                
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-user-lock fa-5x text-danger opacity-50"></i>
+                    </div>
+                    
+                    <h5 class="card-title text-danger">
+                        Você não tem permissão para acessar esta funcionalidade
+                    </h5>
+                    
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Seu perfil atual:</strong> 
+                        <span class="badge bg-{% if user.is_gerente %}success{% else %}info{% endif %} ms-1">
+                            {{ user.get_perfil_display|default:"Não definido" }}
+                        </span>
+                    </div>
+                    
+                    <p class="card-text text-muted mb-4">
+                        Esta página requer privilégios específicos que seu perfil de usuário não possui. 
+                        Se você acredita que deveria ter acesso a esta funcionalidade, entre em contato 
+                        com um gerente do sistema.
+                    </p>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle"></i> Níveis de Acesso:
+                        </h6>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <span class="badge bg-success">Gerente</span> 
+                                - Acesso completo ao sistema, incluindo relatórios e gerenciamento
+                            </li>
+                            <li>
+                                <span class="badge bg-info">Balconista</span> 
+                                - Acesso para consulta de dados e registro de entregas
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                            <i class="fas fa-home"></i> Voltar ao Dashboard
+                        </a>
+                        <a href="javascript:history.back()" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Página Anterior
+                        </a>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                    <hr class="my-4">
+                    <small class="text-muted">
+                        <i class="fas fa-user"></i> Logado como: {{ user.get_full_name|default:user.username }}<br>
+                        <i class="fas fa-clock"></i> Tentativa de acesso em: {% now "d/m/Y H:i:s" %}
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-redirecionar após 30 segundos se o usuário não fizer nada
+    setTimeout(function() {
+        if (confirm('Você será redirecionado para o dashboard. Deseja continuar?')) {
+            window.location.href = "{% url 'dashboard' %}";
+        }
+    }, 30000);
+});
+</script>
+{% endblock %}

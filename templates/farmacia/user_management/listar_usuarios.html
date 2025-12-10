@@ -1,0 +1,160 @@
+{% extends 'farmacia/base.html' %}
+{% load static %}
+
+{% block title %}Gerenciar Usuários{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6>Gerenciamento de Usuários</h6>
+                        {% if user.is_gerente %}
+                        <a href="{% url 'user_management_create' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Novo Usuário
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Filtros -->
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <form method="get" class="d-flex">
+                                <select name="perfil" class="form-control me-2">
+                                    <option value="">Todos os Perfis</option>
+                                    <option value="GERENTE" {% if perfil_filtro == 'GERENTE' %}selected{% endif %}>Gerente</option>
+                                    <option value="BALCONISTA" {% if perfil_filtro == 'BALCONISTA' %}selected{% endif %}>Balconista</option>
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body px-0 pt-0 pb-2">
+                    <div class="table-responsive p-0">
+                        <table class="table align-items-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Usuário</th>
+                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Perfil</th>
+                                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
+                                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Último Login</th>
+                                    {% if user.is_gerente %}
+                                    <th class="text-secondary opacity-7">Ações</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for usuario in usuarios %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex px-2 py-1">
+                                            <div class="d-flex flex-column justify-content-center">
+                                                <h6 class="mb-0 text-sm">{{ usuario.get_full_name|default:usuario.username }}</h6>
+                                                <p class="text-xs text-secondary mb-0">{{ usuario.email|default:"Sem email" }}</p>
+                                                {% if usuario.cpf %}
+                                                <p class="text-xs text-secondary mb-0">CPF: {{ usuario.cpf }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-sm {% if usuario.perfil == 'GERENTE' %}bg-gradient-success{% else %}bg-gradient-info{% endif %}">
+                                            {{ usuario.get_perfil_display }}
+                                        </span>
+                                    </td>
+                                    <td class="align-middle text-center text-sm">
+                                        {% if usuario.is_active %}
+                                        <span class="badge badge-sm bg-gradient-success">Ativo</span>
+                                        {% else %}
+                                        <span class="badge badge-sm bg-gradient-secondary">Inativo</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="align-middle text-center">
+                                        <span class="text-secondary text-xs font-weight-bold">
+                                            {% if usuario.last_login %}
+                                            {{ usuario.last_login|date:"d/m/Y H:i" }}
+                                            {% else %}
+                                            Nunca
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    {% if user.is_gerente %}
+                                    <td class="align-middle">
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'user_management_update' usuario.pk %}" class="btn btn-outline-secondary btn-sm" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            {% if usuario != user %}
+                                            <a href="{% url 'toggle_user_status' usuario.pk %}" 
+                                               class="btn btn-outline-{% if usuario.is_active %}warning{% else %}success{% endif %} btn-sm" 
+                                               title="{% if usuario.is_active %}Desativar{% else %}Ativar{% endif %}"
+                                               onclick="return confirm('Tem certeza que deseja {% if usuario.is_active %}desativar{% else %}ativar{% endif %} este usuário?')">
+                                                <i class="fas fa-{% if usuario.is_active %}ban{% else %}check{% endif %}"></i>
+                                            </a>
+                                            
+                                            <a href="{% url 'reset_user_password' usuario.pk %}" class="btn btn-outline-info btn-sm" title="Resetar Senha">
+                                                <i class="fas fa-key"></i>
+                                            </a>
+                                            
+                                            <a href="{% url 'user_management_delete' usuario.pk %}" class="btn btn-outline-danger btn-sm" title="Deletar">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="{% if user.is_gerente %}5{% else %}4{% endif %}" class="text-center">
+                                        <p class="text-muted">Nenhum usuário encontrado.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Paginação -->
+                {% if is_paginated %}
+                <div class="card-footer">
+                    <nav aria-label="Paginação">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% if perfil_filtro %}&perfil={{ perfil_filtro }}{% endif %}">Primeira</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if perfil_filtro %}&perfil={{ perfil_filtro }}{% endif %}">Anterior</a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if perfil_filtro %}&perfil={{ perfil_filtro }}{% endif %}">Próxima</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if perfil_filtro %}&perfil={{ perfil_filtro }}{% endif %}">Última</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

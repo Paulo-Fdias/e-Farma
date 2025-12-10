@@ -1,0 +1,227 @@
+{% extends 'farmacia/base.html' %}
+{% load static %}
+
+{% block title %}{{ titulo_pagina }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header pb-0">
+                    <div class="d-flex align-items-center">
+                        <h6 class="mb-0">{{ titulo_pagina }}</h6>
+                        <div class="ms-auto">
+                            <a href="{% url 'user_management_list' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> Voltar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <form method="post" class="row">
+                        {% csrf_token %}
+                        
+                        <!-- Username -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.username.id_for_label }}" class="form-control-label">
+                                    {{ form.username.label }}
+                                </label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.username.errors }}
+                                    </div>
+                                {% endif %}
+                                {% if form.username.help_text %}
+                                    <small class="form-text text-muted">{{ form.username.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.email.id_for_label }}" class="form-control-label">
+                                    {{ form.email.label }}
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.email.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- First Name -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-control-label">
+                                    {{ form.first_name.label }}
+                                </label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.first_name.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Last Name -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-control-label">
+                                    {{ form.last_name.label }}
+                                </label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.last_name.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- CPF -->
+                        {% if form.cpf %}
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.cpf.id_for_label }}" class="form-control-label">
+                                    {{ form.cpf.label }}
+                                </label>
+                                {{ form.cpf }}
+                                {% if form.cpf.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.cpf.errors }}
+                                    </div>
+                                {% endif %}
+                                {% if form.cpf.help_text %}
+                                    <small class="form-text text-muted">{{ form.cpf.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Perfil -->
+                        {% if form.perfil %}
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.perfil.id_for_label }}" class="form-control-label">
+                                    {{ form.perfil.label }}
+                                </label>
+                                {{ form.perfil }}
+                                {% if form.perfil.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.perfil.errors }}
+                                    </div>
+                                {% endif %}
+                                {% if form.perfil.help_text %}
+                                    <small class="form-text text-muted">{{ form.perfil.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Status Ativo (apenas na edição) -->
+                        {% if form.is_active %}
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <div class="form-check form-switch">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                        {{ form.is_active.label }}
+                                    </label>
+                                </div>
+                                {% if form.is_active.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.is_active.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Senhas (apenas na criação) -->
+                        {% if form.password1 %}
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.password1.id_for_label }}" class="form-control-label">
+                                    {{ form.password1.label }}
+                                </label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.password1.errors }}
+                                    </div>
+                                {% endif %}
+                                {% if form.password1.help_text %}
+                                    <small class="form-text text-muted">{{ form.password1.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.password2.id_for_label }}" class="form-control-label">
+                                    {{ form.password2.label }}
+                                </label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}
+                                    <div class="text-danger mt-1">
+                                        {{ form.password2.errors }}
+                                    </div>
+                                {% endif %}
+                                {% if form.password2.help_text %}
+                                    <small class="form-text text-muted">{{ form.password2.help_text }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Erros gerais do formulário -->
+                        {% if form.non_field_errors %}
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Botões -->
+                        <div class="col-12">
+                            <div class="d-flex justify-content-end">
+                                <a href="{% url 'user_management_list' %}" class="btn btn-outline-secondary me-2">
+                                    Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> {{ acao }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Máscara para CPF se existir o campo
+document.addEventListener('DOMContentLoaded', function() {
+    const cpfField = document.querySelector('input[name="cpf"]');
+    if (cpfField) {
+        cpfField.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            e.target.value = value;
+        });
+    }
+});
+</script>
+{% endblock %}

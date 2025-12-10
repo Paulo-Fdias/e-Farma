@@ -4,18 +4,17 @@ from django.contrib.auth.models import AbstractUser
 
 class CustomUser(AbstractUser):
 
-    CARGO_CHOICES = [
-        ('FARMACEUTICO', 'Farmacêutico'),
+    PERFIL_CHOICES = [
         ('GERENTE', 'Gerente'),
-        ('CAIXA', 'Caixa'),
+        ('BALCONISTA', 'Balconista'),
     ]
 
-    cargo = models.CharField(
+    perfil = models.CharField(
         max_length=15,
-        choices=CARGO_CHOICES,
-        verbose_name="Cargo",
-        blank=True,
-        null=True
+        choices=PERFIL_CHOICES,
+        verbose_name="Perfil de Acesso",
+        default='BALCONISTA',
+        help_text="Define o nível de acesso do usuário no sistema"
     )
     cpf = models.CharField(
         max_length=14,
@@ -25,3 +24,20 @@ class CustomUser(AbstractUser):
         blank=True,
         null=True
     )
+
+    def is_gerente(self):
+        """Verifica se o usuário tem perfil de gerente"""
+        return self.perfil == 'GERENTE'
+    
+    def is_balconista(self):
+        """Verifica se o usuário tem perfil de balconista"""
+        return self.perfil == 'BALCONISTA'
+    
+    class Meta:
+        permissions = [
+            ('can_manage_users', 'Pode gerenciar usuários'),
+            ('can_view_reports', 'Pode visualizar relatórios'),
+            ('can_manage_stock', 'Pode gerenciar estoque'),
+            ('can_register_deliveries', 'Pode registrar entregas'),
+            ('can_consult_data', 'Pode consultar dados'),
+        ]

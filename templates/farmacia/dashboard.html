@@ -7,10 +7,15 @@
     <!-- Boas-vindas -->
     <div style="margin-bottom: 2rem; text-align: center;">
         <h1 style="color: var(--cor-primaria); margin-bottom: 0.5rem;">Olá, {{ user.first_name|default:user.username }}!</h1>
-        <p style="color: #555; font-size: 1.1rem;">Bem-vindo ao SysFarma. Aqui estão os últimos medicamentos cadastrados.</p>
+        <p style="color: #555; font-size: 1.1rem;">
+            Bem-vindo ao SysFarma. Perfil: 
+            <span style="background: {% if user.is_gerente %}#28a745{% else %}#17a2b8{% endif %}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.9rem;">
+                {{ user.get_perfil_display }}
+            </span>
+        </p>
     </div>
 
-    <!-- Atalhos Rápidos -->
+    <!-- Atalhos Rápidos baseados no perfil -->
     <div style="margin-bottom: 2.5rem;">
         <h3 style="margin-bottom: 1.2rem; color: var(--cor-primaria); text-align: center;">Atalhos Rápidos</h3>
         
@@ -21,33 +26,73 @@
             justify-items: center;
             text-align: center;
         ">
+            <!-- Ações para todos os usuários -->
             <a href="{% url 'listar_pedidos' %}" class="btn" style="background-color: #28a745; color: white; padding: 1rem; width: 100%; max-width: 200px;">
                 <i class="fas fa-search fa-lg" style="margin-bottom: 8px;"></i><br>
-                Filtros de Pedidos
+                Consultar Pedidos
             </a>
             <a href="{% url 'criar_pedido' %}" class="btn" style="background-color: #007bff; color: white; padding: 1rem; width: 100%; max-width: 200px;">
                 <i class="fas fa-plus fa-lg" style="margin-bottom: 8px;"></i><br>
-                Novo Pedido
+                Registrar Entrega
             </a>
-            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; padding: 1rem; width: 100%; max-width: 200px;">
+            <a href="{% url 'listar_medicamentos' %}" class="btn" style="background-color: #17a2b8; color: white; padding: 1rem; width: 100%; max-width: 200px;">
                 <i class="fas fa-pills fa-lg" style="margin-bottom: 8px;"></i><br>
-                Novo Medicamento
+                Consultar Medicamentos
             </a>
-            <a href="{% url 'create_cliente' %}" class="btn" style="background-color: #17a2b8; color: white; padding: 1rem; width: 100%; max-width: 200px;">
-                <i class="fas fa-user-plus fa-lg" style="margin-bottom: 8px;"></i><br>
-                Criar Cliente
+            <a href="{% url 'listar_clientes' %}" class="btn" style="background-color: #6c757d; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-users fa-lg" style="margin-bottom: 8px;"></i><br>
+                Consultar Clientes
             </a>
             <a href="{% url 'filtros_medicamentos' %}" class="btn" style="background-color: #6f42c1; color: white; padding: 1rem; width: 100%; max-width: 200px;">
                 <i class="fas fa-filter fa-lg" style="margin-bottom: 8px;"></i><br>
                 Filtros Medicamentos
             </a>
-            <a href="{% url 'relatorio_cliente_medicamento' %}" class="btn" style="background-color: #fd7e14; color: white; padding: 1rem; width: 100%; max-width: 200px;">
-                <i class="fas fa-chart-bar fa-lg" style="margin-bottom: 8px;"></i><br>
-                Relatório Cliente-Med
+            <a href="{% url 'filtros_pedidos' %}" class="btn" style="background-color: #20c997; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-search fa-lg" style="margin-bottom: 8px;"></i><br>
+                Filtros Pedidos
             </a>
+            
+            <!-- Ações apenas para gerentes -->
+            {% if user.is_gerente %}
+            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="background-color: #ffc107; color: #212529; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-plus-square fa-lg" style="margin-bottom: 8px;"></i><br>
+                Adicionar Medicamento
+            </a>
+            <a href="{% url 'create_cliente' %}" class="btn" style="background-color: #fd7e14; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-user-plus fa-lg" style="margin-bottom: 8px;"></i><br>
+                Criar Cliente
+            </a>
+            <a href="{% url 'relatorio_cliente_medicamento' %}" class="btn" style="background-color: #e83e8c; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-chart-bar fa-lg" style="margin-bottom: 8px;"></i><br>
+                Relatórios
+            </a>
+            <a href="{% url 'user_management_list' %}" class="btn" style="background-color: #6f42c1; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-users-cog fa-lg" style="margin-bottom: 8px;"></i><br>
+                Gerenciar Usuários
+            </a>
+            <a href="{% url 'audit_dashboard' %}" class="btn" style="background-color: #495057; color: white; padding: 1rem; width: 100%; max-width: 200px;">
+                <i class="fas fa-shield-alt fa-lg" style="margin-bottom: 8px;"></i><br>
+                Auditoria e Logs
+            </a>
+            {% endif %}
         </div>
     </div>
 
+    <!-- Busca Rápida -->
+    <div style="margin-bottom: 2rem; background-color: #f8f9fa; padding: 1rem; border-radius: 8px;">
+        <h4 style="margin-bottom: 1rem; color: var(--cor-primaria);">
+            <i class="fas fa-search"></i> Busca Rápida
+        </h4>
+        <form method="get" action="{% url 'listar_medicamentos' %}" style="display: flex; gap: 10px;">
+            <input type="search" 
+                   name="q" 
+                   placeholder="Buscar medicamento..." 
+                   style="flex: 1; padding: 0.75rem; border: 1px solid #ced4da; border-radius: 4px; font-size: 1rem;">
+            <button type="submit" class="btn" style="background-color: #007bff; color: white; padding: 0.75rem 1.5rem;">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </form>
+    </div>
 
     <!-- Últimos Medicamentos -->
     <div>
@@ -59,6 +104,7 @@
             </div>
         </div>
 
+        {% if medicamentos %}
         <div style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse; text-align: left;">
                 <thead>
@@ -73,25 +119,44 @@
                 <tbody>
                     {% for medicamento in medicamentos %}
                         <tr style="border-bottom: 1px solid #f2f2f2;">
-                            <td style="padding: 0.75rem;">{{ medicamento.nome }}</td>
-                            <td style="padding: 0.75rem;">{{ medicamento.dosagem }}</td>
-                            <td style="padding: 0.75rem;">{{ medicamento.quantidade }}</td>
-                            <td style="padding: 0.75rem;">R$ {{ medicamento.preco|floatformat:2 }}</td>
-                            <td style="padding: 0.75rem;">{{ medicamento.tipo_venda }}</td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="5" style="padding: 1.5rem; text-align: center; color: #6c757d;">
-                                Nenhum medicamento cadastrado.
+                            <td style="padding: 0.75rem; font-weight: 500;">{{ medicamento.nome }}</td>
+                            <td style="padding: 0.75rem;">{{ medicamento.dosagem|default:"N/A" }}</td>
+                            <td style="padding: 0.75rem;">
+                                <span style="
+                                    background: {% if medicamento.quantidade < 10 %}#dc3545{% elif medicamento.quantidade < 50 %}#ffc107{% else %}#28a745{% endif %}; 
+                                    color: {% if medicamento.quantidade < 50 and medicamento.quantidade >= 10 %}#212529{% else %}white{% endif %}; 
+                                    padding: 2px 8px; 
+                                    border-radius: 12px; 
+                                    font-size: 0.85rem;
+                                ">
+                                    {{ medicamento.quantidade }}
+                                </span>
+                            </td>
+                            <td style="padding: 0.75rem; color: #28a745; font-weight: 600;">R$ {{ medicamento.preco|floatformat:2 }}</td>
+                            <td style="padding: 0.75rem;">
+                                <span style="background: #17a2b8; color: white; padding: 2px 6px; border-radius: 8px; font-size: 0.8rem;">
+                                    {{ medicamento.tipo_venda }}
+                                </span>
                             </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; background-color: #f8f9fa; border-radius: 8px; color: #6c757d;">
+            <i class="fas fa-pills fa-3x" style="margin-bottom: 1rem; opacity: 0.3;"></i>
+            <p style="margin: 0; font-size: 1.1rem;">Nenhum medicamento cadastrado ainda.</p>
+            {% if user.is_gerente %}
+            <a href="{% url 'adicionar_medicamento' %}" class="btn" style="margin-top: 1rem; background-color: #007bff;">
+                <i class="fas fa-plus"></i> Cadastrar Primeiro Medicamento
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
 
         <div style="text-align: right; margin-top: 1.5rem; font-weight: 600; color: #333;">
-            Total de medicamentos cadastrados: {{ total_medicamentos }}
+            Total de medicamentos cadastrados: <strong>{{ total_medicamentos }}</strong>
         </div>
     </div>
 </div>
